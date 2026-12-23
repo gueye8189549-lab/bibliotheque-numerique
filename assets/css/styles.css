@@ -73,8 +73,8 @@
 
   --container: 1200px;
   --header-h: 78px;
-  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Karla', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-arabic: 'Noto Naskh Arabic', 'Traditional Arabic', 'Scheherazade New', 'Segoe UI', Tahoma, serif;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -151,7 +151,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.12;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.012em;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -180,6 +180,7 @@ button { cursor: pointer; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
 [hidden] { display: none !important; }
+.nowrap { white-space: nowrap; }
 
 /* Barre de chargement affichée pendant la récupération des données (Supabase). */
 .boot-bar {
@@ -259,25 +260,36 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   margin: 0 0 14px;
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.12rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--link);
 }
 [data-theme="dark"] .eyebrow { color: var(--accent); }
 .eyebrow-dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
+  margin-bottom: 1px;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 0 4px var(--blue-soft);
+  box-shadow: 0 0 0 3px var(--blue-soft);
   flex: none;
 }
-.eyebrow--light { color: rgba(255, 255, 255, 0.82); }
+.eyebrow--light { color: rgba(255, 255, 255, 0.92); }
+.hero-eyebrow {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  gap: 8px;
+  color: var(--link);
+}
+[data-theme="dark"] .hero-eyebrow { color: #9CCBFA; }
 
 .text-link {
   display: inline-flex;
@@ -371,7 +383,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-radius: 999px;
   font-family: var(--font-sans);
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.005em;
   text-align: center;
@@ -572,20 +584,18 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-name {
-  font-family: var(--font-sans);
-  font-size: 0.98rem;
-  font-weight: 800;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--ink);
   white-space: nowrap;
 }
 .brand-sub {
   margin-top: 3px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -758,17 +768,16 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero-brand-text { min-width: 0; }
 .hero-kicker {
   margin: 0 0 4px;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 .hero-title {
   margin: 0;
   font-size: clamp(2.05rem, 4vw, 3.2rem);
   line-height: 1.03;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.02em;
 }
 
 .hero-slogan {
@@ -1083,10 +1092,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   flex: 1;
 }
 .category-kicker {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   color: rgba(255, 255, 255, 0.8);
 }
 .category-title {
@@ -1194,7 +1202,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 [data-theme="dark"] .levels-group-icon { color: #9CCBFA; }
 .levels-group-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .levels-group-title strong { font-family: var(--font-display); font-size: 1.28rem; font-weight: 600; color: var(--ink); }
-.levels-group-title span { margin-top: 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.levels-group-title span { margin-top: 2px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.015em; color: var(--muted); }
 .levels-group-link {
   display: inline-flex;
   align-items: center;
@@ -1452,14 +1460,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px 5px 9px;
+  padding: 4px 10px 4px 8px;
   border-radius: 0 999px 999px 0;
   background: var(--blue-deep);
   color: #FFFFFF;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   white-space: nowrap;
   box-shadow: 0 10px 18px -10px rgba(10, 35, 75, 0.7);
 }
@@ -1504,10 +1511,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   gap: 6px 8px;
 }
 .book-cat {
-  font-size: 0.67rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--accent-strong);
 }
 [data-theme="dark"] .book-cat { color: var(--accent); }
@@ -1763,10 +1771,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--ink);
 }
 .level-tagline {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--accent-strong);
 }
 [data-theme="dark"] .level-tagline { color: var(--accent); }
@@ -1935,11 +1944,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .siblings { margin-top: 42px; padding-top: 26px; border-top: 1px solid var(--line); }
 .siblings-title {
   margin: 0 0 13px;
-  font-family: var(--font-sans);
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.02rem;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .siblings-list { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -2040,10 +2049,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .filter-group h3 {
   margin: 0 0 9px;
   font-family: var(--font-sans);
-  font-size: 0.71rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   color: var(--muted);
 }
 .filter-list { display: flex; flex-direction: column; gap: 1px; }
@@ -2510,10 +2518,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .modal-quick span {
   display: block;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   color: var(--muted);
 }
 .modal-quick strong {
@@ -2576,10 +2583,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .modal-preview-head h3 {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 0.71rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   color: var(--ink);
 }
 .modal-preview-head span { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
@@ -2663,10 +2669,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .related-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .related-text small {
-  font-size: 0.63rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   color: var(--accent-strong);
 }
 [data-theme="dark"] .related-text small { color: var(--accent); }
@@ -3155,13 +3160,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
 .footer-col h3 {
-  margin: 0 0 8px;
-  font-family: var(--font-sans);
-  font-size: 0.73rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.52);
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.88);
 }
 .footer-col a,
 .footer-col button {
@@ -3855,7 +3859,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
    -------------------------------------------------------------------------- */
 @media (max-width: 1120px) {
   .container { padding: 0 24px; }
-  .brand-name { font-size: 0.92rem; }
+  .brand-name { font-size: 1.06rem; }
   .header-inner { gap: 14px; }
   .main-nav { gap: 0; }
   .nav-link { padding: 9px 11px; font-size: 0.86rem; }
@@ -4008,7 +4012,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .header-inner { gap: 8px; min-height: 64px; }
   .brand { gap: 9px; }
   .logo-badge--header { width: 40px; height: 40px; }
-  .brand-name { font-size: clamp(0.68rem, 2.9vw, 0.84rem); letter-spacing: 0.02em; }
+  .brand-name { font-size: clamp(0.98rem, 4.1vw, 1.12rem); letter-spacing: 0; }
   .brand-sub { display: none; }
   .header-actions { gap: 6px; }
   .icon-btn { width: 40px; height: 40px; }
@@ -4017,13 +4021,13 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
   /* Héros */
   .hero { padding: 26px 0 46px; }
-  .eyebrow { font-size: 0.7rem; letter-spacing: 0.13em; margin-bottom: 11px; }
-  .hero-eyebrow { font-size: 0.62rem; letter-spacing: 0.075em; gap: 7px; margin-bottom: 13px; }
+  .eyebrow { font-size: 1rem; letter-spacing: 0; margin-bottom: 11px; }
+  .hero-eyebrow { font-size: 0.78rem; letter-spacing: 0.01em; gap: 7px; margin-bottom: 13px; }
   .hero-eyebrow .eyebrow-dot { width: 6px; height: 6px; }
   .hero-brand { gap: 12px; margin: 0 0 14px; }
   .logo-badge--hero { width: 62px; height: 62px; }
   .logo-badge--hero::after { inset: -9px; }
-  .hero-kicker { font-size: 0.68rem; margin-bottom: 2px; }
+  .hero-kicker { font-size: 0.8rem; margin-bottom: 2px; }
   .hero-title { font-size: clamp(1.72rem, 7vw, 2.3rem); }
   .hero-slogan { font-size: 1.1rem; margin-bottom: 13px; }
   .hero-lead { font-size: 0.95rem; line-height: 1.66; margin-bottom: 20px; }
@@ -4058,10 +4062,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   /* Grilles */
   .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
   .book-cover-wrap { padding: 11px 11px 0; }
-  .book-ribbon { top: 19px; padding: 4px 9px 4px 7px; font-size: 0.58rem; }
+  .book-ribbon { top: 19px; padding: 4px 9px 4px 7px; font-size: 0.64rem; }
   .heart-btn { top: 17px; right: 17px; width: 34px; height: 34px; }
   .book-info { padding: 12px 12px 14px; gap: 7px; }
-  .book-cat { font-size: 0.6rem; letter-spacing: 0.07em; }
+  .book-cat { font-size: 0.82rem; letter-spacing: 0; }
   .book-type-badge { font-size: 0.6rem; padding: 3px 7px; }
   .book-title { font-size: 1rem; line-height: 1.26; }
   .book-author { font-size: 0.76rem; }
@@ -4078,7 +4082,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .level-icon { width: 38px; height: 38px; border-radius: 12px; }
   .level-icon .icon { width: 1.1em; height: 1.1em; }
   .level-name { font-size: 1.34rem; }
-  .level-tagline { font-size: 0.64rem; letter-spacing: 0.06em; }
+  .level-tagline { font-size: 0.9rem; letter-spacing: 0; }
   .level-subjects-mini { display: none; }
   .level-foot { font-size: 0.69rem; padding-top: 9px; }
   .level-card .category-arrow { width: 30px; height: 30px; }
@@ -4198,7 +4202,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 
 @media (max-width: 350px) {
-  .brand-name { white-space: normal; max-width: 116px; line-height: 1.14; font-size: 0.7rem; }
+  .brand-name { white-space: normal; max-width: 136px; line-height: 1.12; font-size: 0.94rem; }
   .logo-badge--header { width: 36px; height: 36px; }
   .books-grid { gap: 10px; }
   .book-info { padding: 10px 10px 12px; }

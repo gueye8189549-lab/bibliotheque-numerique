@@ -211,8 +211,8 @@
   var MOTIFS = {
     code: function (p) {
       return '' +
-        '<text x="38" y="294" font-family="\'Fraunces\', Georgia, serif" font-size="126" font-weight="500" fill="' + p.accent + '" opacity="0.94">{</text>' +
-        '<text x="362" y="294" text-anchor="end" font-family="\'Fraunces\', Georgia, serif" font-size="126" font-weight="500" fill="' + p.accent + '" opacity="0.94">}</text>' +
+        '<text x="38" y="294" font-family="\'Newsreader\', Georgia, serif" font-size="126" font-weight="500" fill="' + p.accent + '" opacity="0.94">{</text>' +
+        '<text x="362" y="294" text-anchor="end" font-family="\'Newsreader\', Georgia, serif" font-size="126" font-weight="500" fill="' + p.accent + '" opacity="0.94">}</text>' +
         '<rect x="94" y="152" width="212" height="142" rx="16" fill="' + p.soft + '" opacity="0.88" stroke="' + p.ink + '" stroke-opacity="0.16"/>' +
         '<circle cx="114" cy="172" r="4" fill="' + p.accent + '"/><circle cx="128" cy="172" r="4" fill="' + p.accent2 + '" opacity="0.9"/><circle cx="142" cy="172" r="4" fill="' + p.ink + '" opacity="0.45"/>' +
         '<rect x="110" y="194" width="92" height="8" rx="4" fill="' + p.accent + '"/>' +
@@ -225,7 +225,7 @@
       return '' +
         '<path d="M200 188 V 226 M 125 262 V 226 H 275 V 262" stroke="' + p.accent2 + '" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>' +
         '<rect x="142" y="132" width="116" height="56" rx="16" fill="' + p.accent + '"/>' +
-        '<text x="200" y="166" text-anchor="middle" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="16" letter-spacing="1.4" fill="' + p.bg2 + '">CLASSE</text>' +
+        '<text x="200" y="166" text-anchor="middle" font-family="\'Karla\', sans-serif" font-weight="800" font-size="16" letter-spacing="1.4" fill="' + p.bg2 + '">CLASSE</text>' +
         '<rect x="60" y="262" width="130" height="54" rx="15" fill="' + p.soft + '" stroke="' + p.accent + '" stroke-width="2"/>' +
         '<circle cx="84" cy="289" r="7" fill="' + p.accent + '"/><rect x="100" y="284" width="66" height="9" rx="4.5" fill="' + p.ink + '" opacity="0.55"/>' +
         '<rect x="210" y="262" width="130" height="54" rx="15" fill="' + p.soft + '" stroke="' + p.accent2 + '" stroke-width="2"/>' +
@@ -272,7 +272,7 @@
       return '<circle cx="200" cy="238" r="122" fill="none" stroke="' + p.ink + '" stroke-opacity="0.16" stroke-dasharray="3 8"/>' +
         lines + nodes +
         '<circle cx="200" cy="238" r="36" fill="' + p.accent + '"/>' +
-        '<text x="200" y="244" text-anchor="middle" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="17" fill="' + p.bg2 + '">IP</text>';
+        '<text x="200" y="244" text-anchor="middle" font-family="\'Karla\', sans-serif" font-weight="800" font-size="17" fill="' + p.bg2 + '">IP</text>';
     },
     pointer: function (p) {
       var cells = ["0x10", "0x24", "0x3F", "0x58"];
@@ -281,15 +281,15 @@
         var x = 48 + i * 78;
         var on = i === 2;
         out += '<rect x="' + x + '" y="250" width="66" height="66" rx="12" fill="' + (on ? p.accent : p.soft) + '" fill-opacity="' + (on ? "0.32" : "1") + '" stroke="' + (on ? p.accent : p.ink) + '" stroke-opacity="' + (on ? "1" : "0.2") + '" stroke-width="' + (on ? "2.6" : "1.5") + '"/>' +
-          '<text x="' + (x + 33) + '" y="289" text-anchor="middle" font-family="\'Manrope\', sans-serif" font-weight="700" font-size="11.5" fill="' + p.ink + '" opacity="' + (on ? "0.95" : "0.6") + '">' + cells[i] + '</text>' +
-          '<text x="' + (x + 33) + '" y="340" text-anchor="middle" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="10" fill="' + p.muted + '">' + i + '</text>';
+          '<text x="' + (x + 33) + '" y="289" text-anchor="middle" font-family="\'Karla\', sans-serif" font-weight="700" font-size="11.5" fill="' + p.ink + '" opacity="' + (on ? "0.95" : "0.6") + '">' + cells[i] + '</text>' +
+          '<text x="' + (x + 33) + '" y="340" text-anchor="middle" font-family="\'Karla\', sans-serif" font-weight="800" font-size="10" fill="' + p.muted + '">' + i + '</text>';
       }
       return out +
         '<rect x="176" y="148" width="72" height="40" rx="11" fill="' + p.accent + '"/>' +
-        '<text x="212" y="177" text-anchor="middle" font-family="\'Fraunces\', Georgia, serif" font-style="italic" font-weight="600" font-size="25" fill="' + p.bg2 + '">p</text>' +
+        '<text x="212" y="177" text-anchor="middle" font-family="\'Newsreader\', Georgia, serif" font-style="italic" font-weight="600" font-size="25" fill="' + p.bg2 + '">p</text>' +
         '<path d="M212 190 C 212 226 237 212 237 244" stroke="' + p.accent + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
         '<path d="M230 240 L 237 254 L 244 240 Z" fill="' + p.accent + '"/>' +
-        '<text x="48" y="160" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="10" letter-spacing="1.6" fill="' + p.muted + '">MÉMOIRE</text>';
+        '<text x="48" y="160" font-family="\'Karla\', sans-serif" font-weight="800" font-size="10" letter-spacing="1.6" fill="' + p.muted + '">MÉMOIRE</text>';
     },
     venn: function (p) {
       return '' +
@@ -297,9 +297,9 @@
         '<circle cx="242" cy="230" r="82" fill="' + p.accent2 + '" opacity="0.82"/>' +
         '<circle cx="164" cy="230" r="82" fill="none" stroke="' + p.ink + '" stroke-opacity="0.28" stroke-width="1.5"/>' +
         '<circle cx="242" cy="230" r="82" fill="none" stroke="' + p.ink + '" stroke-opacity="0.28" stroke-width="1.5"/>' +
-        '<text x="104" y="142" font-family="\'Fraunces\', Georgia, serif" font-weight="600" font-size="25" fill="' + p.ink + '">A</text>' +
-        '<text x="296" y="142" text-anchor="end" font-family="\'Fraunces\', Georgia, serif" font-weight="600" font-size="25" fill="' + p.ink + '">B</text>' +
-        '<text x="200" y="346" text-anchor="middle" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="11" letter-spacing="1.6" fill="' + p.ink + '" opacity="0.72">A ∩ B</text>';
+        '<text x="104" y="142" font-family="\'Newsreader\', Georgia, serif" font-weight="600" font-size="25" fill="' + p.ink + '">A</text>' +
+        '<text x="296" y="142" text-anchor="end" font-family="\'Newsreader\', Georgia, serif" font-weight="600" font-size="25" fill="' + p.ink + '">B</text>' +
+        '<text x="200" y="346" text-anchor="middle" font-family="\'Karla\', sans-serif" font-weight="800" font-size="11" letter-spacing="1.6" fill="' + p.ink + '" opacity="0.72">A ∩ B</text>';
     },
     integral: function (p) {
       return '' +
@@ -307,22 +307,22 @@
         '<path d="M146 304 C 190 298 194 198 248 192 S 312 252 340 184 L 340 318 L 146 318 Z" fill="' + p.accent + '" opacity="0.13"/>' +
         '<path d="M132 148 V 318 H 346" fill="none" stroke="' + p.ink + '" stroke-opacity="0.32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<path d="M132 286 H 126 M132 250 H 126 M132 214 H 126 M132 178 H 126" stroke="' + p.ink + '" stroke-opacity="0.32" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<text x="56" y="316" font-family="\'Fraunces\', Georgia, serif" font-size="176" font-weight="500" fill="' + p.accent + '">∫</text>' +
-        '<text x="342" y="342" text-anchor="end" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="' + p.muted + '">CALCUL INTÉGRAL</text>';
+        '<text x="56" y="316" font-family="\'Newsreader\', Georgia, serif" font-size="176" font-weight="500" fill="' + p.accent + '">∫</text>' +
+        '<text x="342" y="342" text-anchor="end" font-family="\'Karla\', sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="' + p.muted + '">CALCUL INTÉGRAL</text>';
     },
     matrix: function (p) {
       var nums = [["1", "2", "0"], ["0", "1", "3"], ["4", "0", "1"]];
       var rows = "";
       nums.forEach(function (row, r) {
         row.forEach(function (n, c) {
-          rows += '<text x="' + (148 + c * 52) + '" y="' + (218 + r * 38) + '" text-anchor="middle" font-family="\'Fraunces\', Georgia, serif" font-weight="600" font-size="31" fill="' + p.ink + '">' + n + '</text>';
+          rows += '<text x="' + (148 + c * 52) + '" y="' + (218 + r * 38) + '" text-anchor="middle" font-family="\'Newsreader\', Georgia, serif" font-weight="600" font-size="31" fill="' + p.ink + '">' + n + '</text>';
         });
       });
       return '<circle cx="200" cy="232" r="128" fill="none" stroke="' + p.ink + '" stroke-opacity="0.18" stroke-dasharray="3 8"/>' +
         '<circle cx="200" cy="232" r="100" fill="' + p.soft + '" opacity="0.55"/>' +
         '<path d="M114 158 H 92 V 310 H 114 M 286 158 H 308 V 310 H 286" fill="none" stroke="' + p.accent + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
         rows +
-        '<text x="200" y="346" text-anchor="middle" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="' + p.muted + '">A · x = λx</text>';
+        '<text x="200" y="346" text-anchor="middle" font-family="\'Karla\', sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="' + p.muted + '">A · x = λx</text>';
     },
     dice: function (p) {
       return '' +
@@ -338,7 +338,7 @@
         '<rect x="112" y="136" width="176" height="214" rx="12" fill="#F7FBFF"/>' +
         '<path d="M254 136 H 288 V 170 Z" fill="' + p.bg1 + '" opacity="0.22"/>' +
         '<rect x="130" y="162" width="86" height="10" rx="5" fill="' + p.bg1 + '"/>' +
-        '<text x="130" y="194" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="9.5" letter-spacing="1.4" fill="' + p.bg1 + '">2008 — 2025</text>' +
+        '<text x="130" y="194" font-family="\'Karla\', sans-serif" font-weight="800" font-size="9.5" letter-spacing="1.4" fill="' + p.bg1 + '">2008 — 2025</text>' +
         '<rect x="130" y="208" width="138" height="6" rx="3" fill="' + p.bg1 + '" opacity="0.3"/>' +
         '<rect x="130" y="224" width="116" height="6" rx="3" fill="' + p.bg1 + '" opacity="0.3"/>' +
         '<rect x="130" y="240" width="132" height="6" rx="3" fill="' + p.bg1 + '" opacity="0.3"/>' +
@@ -357,8 +357,8 @@
         '<circle cx="234" cy="198" r="10" fill="' + p.accent + '"/>' +
         '<path d="M128 318 L 178 262" stroke="' + p.accent2 + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
         '<path d="M170 267 L 182 258 L 179 272 Z" fill="' + p.accent2 + '"/>' +
-        '<text x="134" y="160" font-family="\'Manrope\', sans-serif" font-weight="700" font-size="12" fill="' + p.muted + '">y</text>' +
-        '<text x="334" y="308" text-anchor="end" font-family="\'Manrope\', sans-serif" font-weight="700" font-size="12" fill="' + p.muted + '">x</text>';
+        '<text x="134" y="160" font-family="\'Karla\', sans-serif" font-weight="700" font-size="12" fill="' + p.muted + '">y</text>' +
+        '<text x="334" y="308" text-anchor="end" font-family="\'Karla\', sans-serif" font-weight="700" font-size="12" fill="' + p.muted + '">x</text>';
     },
     orbit: function (p) {
       var rings = [0, 60, 120].map(function (a) {
@@ -424,8 +424,8 @@
       }
     }
     var titleFont = rtl
-      ? "'Fraunces', 'Noto Naskh Arabic', 'Traditional Arabic', 'Scheherazade New', 'Segoe UI', Tahoma, serif"
-      : "'Fraunces', Georgia, 'Times New Roman', serif";
+      ? "'Newsreader', 'Noto Naskh Arabic', 'Traditional Arabic', 'Scheherazade New', 'Segoe UI', Tahoma, serif"
+      : "'Newsreader', Georgia, 'Times New Roman', serif";
     var titles = lines.map(function (line, i) {
       return '<text x="' + tx + '" y="' + (firstBase + i * lh).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(line) + '</text>';
     }).join("");
@@ -442,14 +442,14 @@
       '<circle cx="40" cy="560" r="130" fill="' + p.accent2 + '" opacity="0.07"/>' +
       '<g>' + motif + '</g>' +
       dots +
-      '<text x="34" y="46" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="' + topSize + '" letter-spacing="' + topLs + '" fill="' + p.muted + '">' + esc(topLabel) + '</text>' +
-      '<text x="366" y="46" text-anchor="end" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="10" letter-spacing="1.6" fill="' + p.muted + '" opacity="0.85">N° ' + num + '</text>' +
+      '<text x="34" y="46" font-family="\'Karla\', sans-serif" font-weight="800" font-size="' + topSize + '" letter-spacing="' + topLs + '" fill="' + p.muted + '">' + esc(topLabel) + '</text>' +
+      '<text x="366" y="46" text-anchor="end" font-family="\'Karla\', sans-serif" font-weight="800" font-size="10" letter-spacing="1.6" fill="' + p.muted + '" opacity="0.85">N° ' + num + '</text>' +
       '<line x1="34" y1="58" x2="366" y2="58" stroke="' + p.ink + '" stroke-opacity="0.13" stroke-width="1"/>' +
-      '<text x="' + tx + '" y="' + noteY.toFixed(1) + '" text-anchor="' + anchor + '" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="' + noteSize + '" letter-spacing="' + noteLs + '" fill="' + p.accent + '">' + esc(note) + '</text>' +
+      '<text x="' + tx + '" y="' + noteY.toFixed(1) + '" text-anchor="' + anchor + '" font-family="\'Karla\', sans-serif" font-weight="800" font-size="' + noteSize + '" letter-spacing="' + noteLs + '" fill="' + p.accent + '">' + esc(note) + '</text>' +
       '<g font-family="' + titleFont + '" font-weight="600" font-size="' + ts + '" fill="' + p.ink + '" letter-spacing="-0.6">' + titles + '</g>' +
       '<rect x="' + dividerX + '" y="528" width="46" height="3" rx="1.5" fill="' + p.accent + '"/>' +
-      '<text x="34" y="557" font-family="\'Manrope\', sans-serif" font-weight="700" font-size="14" fill="' + p.ink + '">' + esc(book.author) + '</text>' +
-      '<text x="34" y="580" font-family="\'Manrope\', sans-serif" font-weight="800" font-size="8.2" letter-spacing="1.55" fill="' + p.muted + '">' + esc(SITE.nameUpper || "LE RENDEZ-VOUS DU SAVOIR") + '</text>' +
+      '<text x="34" y="557" font-family="\'Karla\', sans-serif" font-weight="700" font-size="14" fill="' + p.ink + '">' + esc(book.author) + '</text>' +
+      '<text x="34" y="580" font-family="\'Karla\', sans-serif" font-weight="800" font-size="8.2" letter-spacing="1.55" fill="' + p.muted + '">' + esc(SITE.nameUpper || "LE RENDEZ-VOUS DU SAVOIR") + '</text>' +
       '<rect x="0" y="0" width="10" height="600" fill="#000000" opacity="0.17"/>' +
       '<rect x="10" y="0" width="2" height="600" fill="#FFFFFF" opacity="0.16"/>' +
     '</svg>';

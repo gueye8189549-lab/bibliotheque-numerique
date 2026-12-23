@@ -337,7 +337,7 @@ bibliotheque-numerique/
     ├── css/
     │   ├── fonts.css           # Déclarations @font-face locales
     │   └── styles.css          # Thème complet (clair/sombre, responsive, tiroir de filtres, administration)
-    ├── fonts/                  # Polices Fraunces & Manrope (fichiers locaux)
+    ├── fonts/                  # Polices Newsreader & Karla (fichiers WOFF2 locaux)
     ├── img/
     │   ├── favicon.svg         # Favicon de secours aux couleurs du site
     │   └── previews/           # Aperçus JPG de la première page de chaque ressource
@@ -453,7 +453,7 @@ Les compteurs, filtres du catalogue, cartes de l'accueil et pages de niveau se m
 - **Charte graphique** : bleu principal `#168FE5`, bleu foncé `#2455A4`, blanc `#FFFFFF`, noir `#111111`, gris clair `#F4F6F8`.
 - **Couleurs, rayons, ombres, typographie** : variables CSS `:root` (et `[data-theme="dark"]` pour le thème sombre bleu nuit) en tête de `assets/css/styles.css`.
 - **Nom du site, slogan et textes de marque** : `window.SITE` dans `data/books.js` pour l'identité, et `index.html` pour les textes des sections (accueil, à propos, pied de page).
-- **Polices** : Fraunces (titres) et Manrope (interface et texte), fichiers locaux dans `assets/fonts/` déclarés dans `assets/css/fonts.css`.
+- **Polices** : Newsreader (titres, sur-titres en italique, catégories et accroches) et Karla (interface et texte), fichiers WOFF2 locaux dans `assets/fonts/` déclarés dans `assets/css/fonts.css`. Les couvertures SVG générées dans `assets/js/app.js` utilisent les mêmes familles.
 
 ---
 
@@ -484,7 +484,7 @@ Les compteurs, filtres du catalogue, cartes de l'accueil et pages de niveau se m
 | Le déploiement GitHub Pages ne se lance pas | **Settings → Pages → Build and deployment → Source** doit être réglé sur **GitHub Actions**, le fichier `.github/workflows/pages.yml` doit exister sur la branche `main` (ou `master`), et l'onglet **Actions** montre le journal du workflow. |
 | Le port 8000 est déjà utilisé | Lancez `python -m http.server 8080` puis ouvrez `http://localhost:8080/index.html`. |
 | Les favoris ne sont pas conservés | Vérifiez que le navigateur n'est pas en navigation privée et autorise le stockage local. |
-| Les polices ne ressemblent pas à Fraunces / Manrope | Assurez-vous que le dossier `assets/fonts/` est bien présent à côté de `index.html`. |
+| Les polices ne ressemblent pas à Newsreader / Karla | Assurez-vous que le dossier `assets/fonts/` est bien présent à côté de `index.html`. |
 | Une ressource n'apparaît pas dans son niveau | Vérifiez que `subject` fait partie des matières du niveau et que `category` correspond à celle du niveau. |
 
 ---
