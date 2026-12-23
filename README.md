@@ -331,8 +331,8 @@ bibliotheque-numerique/
 ├── books/                      # Les 15 fichiers PDF (tant qu'ils ne sont pas hébergés dans Supabase Storage)
 ├── public/
 │   └── images/
-│       ├── logo-rvs.svg        # Logo de secours (utilisé tant que logo-rvs.png est absent)
-│       └── logo-rvs.png        # Logo officiel — à déposer ici (voir « Le logo »)
+│       ├── logo-rvs.svg        # Logo de secours (utilisé si logo-rvs.png est absent)
+│       └── logo-rvs.png        # Logo officiel animé (emblème circulaire, 512 × 512 px)
 └── assets/
     ├── css/
     │   ├── fonts.css           # Déclarations @font-face locales
@@ -353,11 +353,13 @@ Aucune étape de build : les fichiers sont servis tels quels.
 
 ## 🖼 Le logo
 
-Déposez le logo officiel dans **`public/images/logo-rvs.png`** (fichier carré de préférence, fond transparent ou bleu, environ 512 × 512 px). Il est alors utilisé automatiquement :
+Le logo officiel est déposé dans **`public/images/logo-rvs.png`** : l'emblème circulaire « Le Rendez-vous du Savoir » (512 × 512 px, coins transparents). Il est utilisé automatiquement :
 
-- dans l'en-tête et le pied de page (vignette arrondie, proportions conservées grâce à `object-fit: contain`) ;
+- dans l'en-tête et le pied de page (badge circulaire) ;
 - sur l'accueil, à côté du nom et du slogan ;
 - comme favicon de l'onglet du navigateur.
+
+Le logo est **animé** en CSS : léger flottement, anneau lumineux en orbite et halo qui respire. L'animation s'arrête automatiquement si le visiteur a activé « réduire les animations » dans son système. Pour changer de logo, remplacez simplement `public/images/logo-rvs.png` (fichier carré, fond transparent de préférence, environ 512 × 512 px).
 
 Tant que `logo-rvs.png` n'est pas présent, le site affiche automatiquement le logo de secours **`public/images/logo-rvs.svg`** (même emblème bleu : étoile, livre ouvert et rayons) : aucune erreur visible, le site reste complet. Une requête 404 sur `logo-rvs.png` dans la console du navigateur est donc normale avant l'ajout du fichier.
 

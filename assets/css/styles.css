@@ -498,13 +498,76 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .brand:hover { color: var(--ink); }
 
-.brand-logo {
-  width: 46px;
-  height: 46px;
+/* Logo officiel : badge circulaire animé (anneau en orbite + halo + flottement). */
+.logo-badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
   flex: none;
+  border-radius: 50%;
+  isolation: isolate;
+}
+.logo-badge--header { width: 46px; height: 46px; }
+.logo-badge--hero { width: 88px; height: 88px; }
+
+.logo-badge::before,
+.logo-badge::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* Anneau lumineux en orbite autour du logo. */
+.logo-badge::before {
+  inset: -4px;
+  z-index: 0;
+  background: conic-gradient(from 0deg, transparent 0deg 200deg, rgba(22, 143, 229, 0.9) 265deg, rgba(125, 211, 252, 0.95) 320deg, transparent 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: rvs-logo-orbit 6s linear infinite;
+}
+/* Halo lumineux qui respire. */
+.logo-badge::after {
+  inset: -6px;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(22, 143, 229, 0.36) 0 48%, rgba(22, 143, 229, 0.14) 72%, rgba(22, 143, 229, 0) 100%);
+  animation: rvs-logo-halo 4.4s ease-in-out infinite;
+}
+.logo-badge--hero::before {
+  inset: -5px;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 1.5px));
+}
+.logo-badge--hero::after { inset: -14px; }
+.logo-badge > img {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+}
+.logo-badge--header > img { animation: rvs-logo-float 4.8s ease-in-out infinite; }
+.logo-badge--hero > img { animation: rvs-logo-float-lg 5.2s ease-in-out infinite; }
+
+@keyframes rvs-logo-orbit { to { transform: rotate(360deg); } }
+@keyframes rvs-logo-halo {
+  0%, 100% { transform: scale(0.92); opacity: 0.6; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes rvs-logo-float {
+  0%, 100% { transform: translateY(0) rotate(-1.4deg); }
+  50% { transform: translateY(-2px) rotate(1.4deg); }
+}
+@keyframes rvs-logo-float-lg {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+  50% { transform: translateY(-5px) rotate(1.6deg); }
+}
+
+.brand-logo {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border-radius: 13px;
+  border-radius: 50%;
   display: block;
+  filter: drop-shadow(0 4px 9px rgba(15, 45, 90, 0.24));
 }
 
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
@@ -685,12 +748,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   margin: 4px 0 18px;
 }
 .hero-logo {
-  height: 88px;
-  width: auto;
-  max-width: 168px;
-  flex: none;
+  height: 100%;
+  width: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 16px 24px rgba(20, 53, 107, 0.28));
+  border-radius: 50%;
+  display: block;
+  filter: drop-shadow(0 14px 22px rgba(20, 53, 107, 0.28));
 }
 .hero-brand-text { min-width: 0; }
 .hero-kicker {
@@ -3944,7 +4007,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   /* En-tête compact */
   .header-inner { gap: 8px; min-height: 64px; }
   .brand { gap: 9px; }
-  .brand-logo { width: 40px; height: 40px; border-radius: 11px; }
+  .logo-badge--header { width: 40px; height: 40px; }
   .brand-name { font-size: clamp(0.68rem, 2.9vw, 0.84rem); letter-spacing: 0.02em; }
   .brand-sub { display: none; }
   .header-actions { gap: 6px; }
@@ -3958,7 +4021,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .hero-eyebrow { font-size: 0.62rem; letter-spacing: 0.075em; gap: 7px; margin-bottom: 13px; }
   .hero-eyebrow .eyebrow-dot { width: 6px; height: 6px; }
   .hero-brand { gap: 12px; margin: 0 0 14px; }
-  .hero-logo { height: 62px; max-width: 112px; }
+  .logo-badge--hero { width: 62px; height: 62px; }
+  .logo-badge--hero::after { inset: -9px; }
   .hero-kicker { font-size: 0.68rem; margin-bottom: 2px; }
   .hero-title { font-size: clamp(1.72rem, 7vw, 2.3rem); }
   .hero-slogan { font-size: 1.1rem; margin-bottom: 13px; }
@@ -4135,7 +4199,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 @media (max-width: 350px) {
   .brand-name { white-space: normal; max-width: 116px; line-height: 1.14; font-size: 0.7rem; }
-  .brand-logo { width: 36px; height: 36px; }
+  .logo-badge--header { width: 36px; height: 36px; }
   .books-grid { gap: 10px; }
   .book-info { padding: 10px 10px 12px; }
   .level-grid { grid-template-columns: minmax(0, 1fr); }
