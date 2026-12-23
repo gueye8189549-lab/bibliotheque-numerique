@@ -201,6 +201,8 @@ L'espace d'administration est une page du site (lien **Administration** dans le 
 
 ## 🌐 Publier le site sur GitHub Pages
 
+> ✅ **Site en ligne :** <https://gueye8189549-lab.github.io/bibliotheque-numerique/> — dépôt public : <https://github.com/gueye8189549-lab/bibliotheque-numerique>. Le workflow GitHub Actions est déjà activé (source **GitHub Actions**) : chaque modification envoyée sur `main` est redéployée automatiquement en une à deux minutes.
+
 Le site est entièrement statique (aucun build) : il peut être publié tel quel sur **GitHub Pages**, gratuitement pour un dépôt public. Deux fichiers préparent ce déploiement :
 
 - **`.nojekyll`** : demande à GitHub Pages de servir les fichiers tels quels (sans transformation Jekyll). Il est surtout utile si vous déployez depuis une branche ; avec le workflow fourni (déploiement par artefact), il est facultatif mais inoffensif ;
