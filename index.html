@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Rendez-vous du Savoir — Bibliothèque scolaire numérique</title>
+  <meta name="description" content="Le Rendez-vous du Savoir, votre bibliothèque scolaire numérique : cours, exercices, corrigés, devoirs et compositions pour le Primaire, le Collège et le Secondaire. La réussite n'est rien d'autre que la volonté.">
+  <meta name="theme-color" content="#168FE5" id="themeColor">
+  <link rel="icon" id="favicon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <script>
+    /* Applique le thème enregistré avant le premier rendu pour éviter tout clignotement. */
+    try {
+      var savedTheme = localStorage.getItem('lumen:theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) {}
+  </script>
+  <script>
+    /* Si le logo officiel public/images/logo-rvs.png est présent, il devient le favicon. */
+    (function () {
+      var probe = new Image();
+      probe.onload = function () {
+        var link = document.getElementById('favicon');
+        if (link) { link.type = 'image/png'; link.href = 'public/images/logo-rvs.png'; }
+      };
+      probe.src = 'public/images/logo-rvs.png';
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <noscript><style>.boot-bar { display: none !important; }</style></noscript>
+</head>
+<body>
+  <div class="boot-bar" id="bootBar" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Aller au contenu principal</a>
+
+  <!-- Bibliothèque d'icônes SVG (aucune dépendance externe) -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <path d="m20.2 20.2-3.7-3.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="M19.5 12h-15M11 18.5 4.5 12 11 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24">
+      <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24">
+      <path d="M12 19.5v-15M5.5 11 12 4.5 18.5 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24">
+      <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-book-open" viewBox="0 0 24 24">
+      <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <circle cx="9" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <circle cx="17" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    </symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7.5" height="7.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    </symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24">
+      <path d="M8.5 6h12M8.5 12h12M8.5 18h12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="4" cy="6" r="1.2" fill="currentColor"/>
+      <circle cx="4" cy="12" r="1.2" fill="currentColor"/>
+      <circle cx="4" cy="18" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <path d="M12 7v5.2l3.2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M3.5 6h17M9 6V4.2A1.2 1.2 0 0 1 10.2 3h3.6A1.2 1.2 0 0 1 15 4.2V6M18.5 6l-.8 13.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5.5 6M10 10.5v6M14 10.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-maximize" viewBox="0 0 24 24">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-file-text" viewBox="0 0 24 24">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M14 2v6h6M8 13h8M8 17h6M8 9h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24">
+      <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6L5 16Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24">
+      <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-sigma" viewBox="0 0 24 24">
+      <path d="M18.5 5H5.5l6 7-6 7h13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-atom" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="1.4" fill="currentColor"/>
+      <ellipse cx="12" cy="12" rx="9.4" ry="4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(45 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9.4" ry="4" fill="none" stroke="currentColor" stroke-width="1.7" transform="rotate(-45 12 12)"/>
+      <ellipse cx="12" cy="12" rx="9.4" ry="4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="icon-network" viewBox="0 0 24 24">
+      <circle cx="12" cy="4.8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="5" cy="19" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="19" cy="19" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 7.2v4.3M12 11.5 6.4 16.9M12 11.5l5.6 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24">
+      <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-check-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="m8.2 12.4 2.6 2.6 5.2-5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24">
+      <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <path d="M12 11v5.5M12 7.6h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-quote" viewBox="0 0 24 24">
+      <path d="M9.5 6C6.5 7.2 4.7 9.8 4.7 13.3V18h5.6v-5.4H7.6c0-1.7.8-3 2.6-3.8L9.5 6Zm9 0c-3 1.2-4.8 3.8-4.8 7.3V18H19v-5.4h-2.7c0-1.7.8-3 2.6-3.8L18.5 6Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24">
+      <path d="M4 20l1-4.2L16.2 4.6a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M14.4 6.4l3.2 3.2M12.2 8.6l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+      <path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="m3 12.2 9 4.8 9-4.8M3 16.4l9 4.8 9-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-graduation" viewBox="0 0 24 24">
+      <path d="m2.5 9.2 9.5-4.8 9.5 4.8L12 14 2.5 9.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M6.5 11.3v4.9c1.6 1.5 3.4 2.3 5.5 2.3s3.9-.8 5.5-2.3v-4.9M21.5 9.2v5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24">
+      <path d="M5 19c0-8 5-13 14-14 .6 9-4 15-11 15-1.2 0-2.2-.3-3-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M5 19c3-5 6.5-8.5 11-10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-pen" viewBox="0 0 24 24">
+      <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16 8 2 22M17.5 15H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-compass" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="m15.6 8.4-2 5.2-5.2 2 2-5.2 5.2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-flask" viewBox="0 0 24 24">
+      <path d="M9.5 3h5M10.5 3v6.2L5.2 18a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3l-5.3-8.8V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 15h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24">
+      <rect x="5" y="4.5" width="14" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M9 4.5V3h6v1.5M8.8 11h6.4M8.8 15h4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24">
+      <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.4h7A2.5 2.5 0 0 1 21 9.9v7.6a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ============================== EN-TÊTE ============================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#accueil" data-route="accueil" aria-label="Le Rendez-vous du Savoir — Retour à l'accueil">
+        <img class="brand-logo" src="public/images/logo-rvs.png" alt="" width="48" height="48" onerror="this.onerror=null;this.src='public/images/logo-rvs.svg';">
+        <span class="brand-text">
+          <span class="brand-name">Le Rendez-vous du Savoir</span>
+          <span class="brand-sub">Bibliothèque scolaire numérique</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a class="nav-link is-active" href="#accueil" data-route="accueil" aria-current="page">Accueil</a>
+        <a class="nav-link" href="#catalogue" data-route="catalogue">Catalogue</a>
+        <a class="nav-link" href="#mes-lectures" data-route="mes-lectures">Mes lectures <span class="nav-badge" id="favCount" hidden>0</span></a>
+        <a class="nav-link" href="#a-propos" data-route="a-propos">À propos</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Activer le thème sombre" title="Changer de thème">
+          <svg class="icon theme-icon theme-icon--moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          <svg class="icon theme-icon theme-icon--sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="#catalogue" data-route="catalogue" data-reset="true">
+          Explorer <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg class="icon icon-menu-open" aria-hidden="true"><use href="#icon-menu"></use></svg>
+          <svg class="icon icon-menu-close" aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <nav class="mobile-nav" aria-label="Navigation mobile">
+        <a class="mobile-link is-active" href="#accueil" data-route="accueil">Accueil <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a class="mobile-link" href="#catalogue" data-route="catalogue">Catalogue <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a class="mobile-link" href="#mes-lectures" data-route="mes-lectures">Mes lectures <span class="nav-badge" id="favCountMobile" hidden>0</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a class="mobile-link" href="#a-propos" data-route="a-propos">À propos <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+      </nav>
+      <div class="mobile-parcours" aria-label="Accès rapide par catégorie">
+        <a href="#categorie/primaire"><svg class="icon" aria-hidden="true"><use href="#icon-pencil"></use></svg> Primaire</a>
+        <a href="#categorie/college"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg> Collège</a>
+        <a href="#categorie/secondaire"><svg class="icon" aria-hidden="true"><use href="#icon-graduation"></use></svg> Secondaire</a>
+      </div>
+      <p class="mobile-menu-note"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> La réussite n'est rien d'autre que la volonté.</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== ACCUEIL ============================== -->
+    <section class="page" id="page-accueil" data-page="accueil">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span> Bibliothèque scolaire numérique · Accès libre</p>
+
+            <div class="hero-brand">
+              <img class="hero-logo" src="public/images/logo-rvs.png" alt="Logo Le Rendez-vous du Savoir" width="88" height="88" onerror="this.onerror=null;this.src='public/images/logo-rvs.svg';">
+              <div class="hero-brand-text">
+                <p class="hero-kicker">Bienvenue au</p>
+                <h1 class="hero-title">Le Rendez-vous du Savoir</h1>
+              </div>
+            </div>
+
+            <p class="hero-slogan"><svg class="icon" aria-hidden="true"><use href="#icon-quote"></use></svg> « La réussite n'est rien d'autre que la volonté »</p>
+            <p class="hero-lead">Du Primaire au Secondaire, retrouvez au même endroit des cours, des exercices, des corrigés, des devoirs, des compositions et des documents pédagogiques, classés par catégorie, niveau et matière. Choisissez votre classe, votre matière, et apprenez à votre rythme.</p>
+
+            <form class="hero-search" id="heroSearch" role="search" autocomplete="off">
+              <svg class="icon hero-search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+              <label class="sr-only" for="heroSearchInput">Rechercher une ressource</label>
+              <input id="heroSearchInput" type="search" placeholder="Rechercher un cours, une matière, un niveau…">
+              <button class="btn btn-primary" type="submit">Rechercher <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+            </form>
+
+            <div class="quick-tags" aria-label="Recherches suggérées">
+              <span>Essayez :</span>
+              <button type="button" data-tag="Mathématiques">Mathématiques</button>
+              <button type="button" data-tag="Physique-Chimie">Physique-Chimie</button>
+              <button type="button" data-tag="Français">Français</button>
+              <button type="button" data-tag="Informatique">Informatique</button>
+            </div>
+
+            <dl class="hero-stats">
+              <div>
+                <dt><span id="statBooks">15</span><span class="stat-plus">+</span></dt>
+                <dd>ressources disponibles</dd>
+              </div>
+              <div>
+                <dt id="statLevels">12</dt>
+                <dd>niveaux scolaires</dd>
+              </div>
+              <div>
+                <dt id="statSubjects">9</dt>
+                <dd>matières au programme</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-stage" aria-label="Sélection de ressources à la une">
+            <div class="stage-shape stage-shape--disc" aria-hidden="true"></div>
+            <div class="stage-shape stage-shape--ring" aria-hidden="true"></div>
+            <div class="stage-shape stage-shape--dots" aria-hidden="true"></div>
+            <div class="stage-book stage-book--back" id="heroBookBack" aria-hidden="true"></div>
+            <div class="stage-book stage-book--mid" id="heroBookMid" aria-hidden="true"></div>
+            <div class="stage-book stage-book--main" id="heroBookMain" role="button" tabindex="0" aria-label="Découvrir la ressource à la une"></div>
+
+            <div class="stage-card stage-card--top">
+              <span class="stage-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>
+              <div>
+                <strong>Du CI à la Terminale</strong>
+                <span>12 niveaux, 3 catégories</span>
+              </div>
+            </div>
+            <div class="stage-card stage-card--bottom">
+              <span class="stage-card-icon stage-card-icon--dark"><svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg></span>
+              <div>
+                <strong>Lecture en ligne</strong>
+                <span>PDF · Sans inscription</span>
+              </div>
+              <span class="stage-card-check"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Parcours : les 3 grandes catégories -->
+      <section class="section categories-section" id="parcours">
+        <div class="container">
+          <div class="section-head section-head--center">
+            <div>
+              <p class="eyebrow">Votre parcours</p>
+              <h2>Choisissez votre <em>catégorie</em></h2>
+            </div>
+            <p class="section-lead">Trois grandes étapes pour apprendre : le Primaire pour les fondations, le Collège pour consolider, le Secondaire pour approfondir et préparer l'avenir.</p>
+          </div>
+          <div class="category-grid" id="categoryGrid"></div>
+          <p class="parcours-hint"><svg class="icon" aria-hidden="true"><use href="#icon-compass"></use></svg> Parcours simple : Catégorie <span aria-hidden="true">→</span> Niveau <span aria-hidden="true">→</span> Matière <span aria-hidden="true">→</span> Ressources</p>
+        </div>
+      </section>
+
+      <!-- Présentation claire des niveaux -->
+      <section class="section section--soft levels-section" id="niveaux">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Tous les niveaux</p>
+              <h2>Du CI à la <em>Terminale</em></h2>
+            </div>
+            <p class="section-lead">Chaque niveau donne accès à ses matières et aux ressources correspondantes. Sélectionnez directement votre classe.</p>
+          </div>
+          <div class="levels-overview" id="levelsOverview"></div>
+        </div>
+      </section>
+
+      <!-- Accès rapide par type de ressource -->
+      <section class="section types-section" id="types">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Accès rapide</p>
+              <h2>Quel type de <em>ressource</em> cherchez-vous ?</h2>
+            </div>
+            <p class="section-lead">Cours, exercices, corrigés, devoirs, compositions ou documents pédagogiques : chaque matière regroupe les supports dont vous avez besoin.</p>
+          </div>
+          <div class="type-grid" id="typeGrid"></div>
+        </div>
+      </section>
+
+      <!-- Ressources à la une -->
+      <section class="section section--soft featured-section" id="a-la-une">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Sélection</p>
+              <h2>Les ressources <em>à la une</em></h2>
+            </div>
+            <a class="text-link" href="#catalogue" data-route="catalogue" data-reset="true">Voir tout le catalogue <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+          <div class="books-grid featured-grid" id="featuredGrid"></div>
+        </div>
+      </section>
+
+      <!-- Bandeau devise -->
+      <section class="slogan-section">
+        <div class="container">
+          <figure class="slogan-card">
+            <span class="slogan-watermark" aria-hidden="true"><svg class="icon"><use href="#icon-quote"></use></svg></span>
+            <div class="slogan-content">
+              <p class="eyebrow eyebrow--light">Notre devise</p>
+              <blockquote>« La réussite n'est rien d'autre que la volonté. »</blockquote>
+              <figcaption>
+                <span class="slogan-line" aria-hidden="true"></span>
+                <span><strong>Le Rendez-vous du Savoir</strong> · Bibliothèque scolaire numérique</span>
+              </figcaption>
+            </div>
+            <div class="slogan-cta">
+              <p>Prêt à progresser ? Choisissez votre classe et votre matière.</p>
+              <a class="btn btn-light" href="#catalogue" data-route="catalogue" data-reset="true">Explorer le catalogue <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Comment ça marche -->
+      <section class="section how-section" id="comment-ca-marche">
+        <div class="container">
+          <div class="section-head section-head--center">
+            <div>
+              <p class="eyebrow">Simple &amp; immédiat</p>
+              <h2>Apprendre, en trois <em>étapes</em></h2>
+            </div>
+            <p class="section-lead">Pas de compte, pas d'installation : votre bibliothèque scolaire vous suit, tout simplement.</p>
+          </div>
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-top">
+                <span class="step-num">01</span>
+                <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>
+              </div>
+              <h3>Choisissez votre classe</h3>
+              <p>Primaire, Collège ou Secondaire : sélectionnez votre catégorie, votre niveau, puis la matière que vous souhaitez travailler.</p>
+            </article>
+            <article class="step-card">
+              <div class="step-top">
+                <span class="step-num">02</span>
+                <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg></span>
+              </div>
+              <h3>Trouvez la bonne ressource</h3>
+              <p>Cours, exercices, corrigés, devoirs, compositions ou documents pédagogiques : filtrez par matière, niveau et type de ressource.</p>
+            </article>
+            <article class="step-card">
+              <div class="step-top">
+                <span class="step-num">03</span>
+                <span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg></span>
+              </div>
+              <h3>Lisez et progressez</h3>
+              <p>Feuilletez le PDF en ligne ou téléchargez-le. Enregistrez vos ressources préférées pour les retrouver dans « Mes lectures ».</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================== CATALOGUE ============================== -->
+    <section class="page" id="page-catalogue" data-page="catalogue" hidden>
+      <div class="page-hero">
+        <div class="container page-hero-inner">
+          <div>
+            <p class="eyebrow">Explorer</p>
+            <h1>Le <em>catalogue</em></h1>
+            <p class="page-hero-lead">Toutes les ressources de la bibliothèque, du Primaire au Secondaire. Affinez votre recherche par catégorie, niveau, matière, type de ressource ou langue.</p>
+          </div>
+          <div class="page-hero-badge" aria-hidden="true">
+            <span class="page-hero-badge-icon"><svg class="icon"><use href="#icon-book-open"></use></svg></span>
+            <div><strong id="catalogHeroCount">15 ressources</strong><span>en accès libre</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container catalog-layout">
+        <aside class="filters" id="filtersPanel" aria-label="Filtres du catalogue" tabindex="-1">
+          <div class="filters-head">
+            <h2><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg> Filtres</h2>
+            <button class="link-btn" id="resetFiltersTop" type="button">Tout effacer</button>
+          </div>
+          <div class="filter-group">
+            <h3>Catégorie</h3>
+            <div class="filter-list" id="filterCategories"></div>
+          </div>
+          <div class="filter-group">
+            <h3>Niveau</h3>
+            <div class="filter-list" id="filterLevels"></div>
+          </div>
+          <div class="filter-group">
+            <h3>Matière</h3>
+            <div class="filter-list" id="filterSubjects"></div>
+          </div>
+          <div class="filter-group">
+            <h3>Type de ressource</h3>
+            <div class="filter-list" id="filterTypes"></div>
+          </div>
+          <div class="filter-group">
+            <h3>Langue</h3>
+            <div class="filter-list" id="filterLanguages"></div>
+          </div>
+          <div class="filters-note">
+            <span class="filters-note-icon"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg></span>
+            <p><strong>Accès libre &amp; gratuit</strong>Toutes les ressources sont consultables et téléchargeables sans inscription.</p>
+          </div>
+          <button class="btn btn-primary btn-block mobile-apply" id="closeFilters" type="button">Voir les résultats</button>
+        </aside>
+
+        <div class="catalog-main">
+          <form class="catalog-search" id="catalogSearch" role="search" autocomplete="off">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <label class="sr-only" for="catalogSearchInput">Rechercher dans le catalogue</label>
+            <input id="catalogSearchInput" type="search" placeholder="Rechercher un titre, une matière, un niveau, un mot-clé…">
+            <button class="sr-only" type="submit">Rechercher</button>
+          </form>
+
+          <div class="catalog-toolbar">
+            <div class="catalog-toolbar-left">
+              <button class="btn btn-outline btn-sm filters-toggle" id="filtersToggle" type="button" aria-controls="filtersPanel" aria-expanded="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg> Filtres
+                <span class="filter-count" id="activeFilterCount" hidden>0</span>
+              </button>
+              <p class="results-count" id="resultsCount" aria-live="polite">15 ressources</p>
+            </div>
+            <div class="catalog-toolbar-right">
+              <label class="select-wrap" for="sortSelect">
+                <span class="sr-only">Trier les ressources</span>
+                <select id="sortSelect">
+                  <option value="featured">À la une d'abord</option>
+                  <option value="title-asc">Titre (A → Z)</option>
+                  <option value="author-asc">Auteur (A → Z)</option>
+                  <option value="pages-desc">Les plus complètes</option>
+                  <option value="pages-asc">Les plus courtes</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+              </label>
+              <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+                <button id="viewGrid" class="is-active" type="button" aria-label="Vue en grille" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg></button>
+                <button id="viewList" type="button" aria-label="Vue en liste" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="active-chips" id="activeChips" hidden></div>
+          <div class="books-grid" id="catalogGrid"></div>
+
+          <div class="empty-state" id="catalogEmpty" hidden>
+            <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg></span>
+            <h3>Aucune ressource trouvée</h3>
+            <p>Essayez avec d'autres mots-clés ou élargissez vos filtres pour découvrir plus de ressources.</p>
+            <button class="btn btn-primary" id="resetFiltersEmpty" type="button">Réinitialiser la recherche <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          </div>
+
+          <div class="load-more-wrap" id="loadMoreWrap" hidden>
+            <p id="loadMoreInfo"></p>
+            <button class="btn btn-outline" id="loadMoreBtn" type="button">Afficher plus de ressources <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="filters-backdrop" id="filtersBackdrop" hidden></div>
+    </section>
+
+    <!-- ============================== CATÉGORIE (niveaux) ============================== -->
+    <section class="page" id="page-categorie" data-page="categorie" hidden>
+      <div class="page-hero page-hero--sub">
+        <div class="container">
+          <nav class="breadcrumb" id="categoryBreadcrumb" aria-label="Fil d'Ariane"></nav>
+          <div class="page-hero-inner">
+            <div>
+              <p class="eyebrow" id="categoryEyebrow">Catégorie</p>
+              <h1 id="categoryTitle">Catégorie</h1>
+              <p class="page-hero-lead" id="categoryLead"></p>
+            </div>
+            <div class="page-hero-badge" aria-hidden="true">
+              <span class="page-hero-badge-icon" id="categoryBadgeIcon"><svg class="icon"><use href="#icon-layers"></use></svg></span>
+              <div><strong id="categoryBadgeTitle">5 niveaux</strong><span id="categoryBadgeText">dans cette catégorie</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Étape 2 du parcours</p>
+              <h2>Choisissez un <em>niveau</em></h2>
+            </div>
+            <p class="section-lead" id="categoryLevelsLead">Sélectionnez la classe pour découvrir les matières et les ressources correspondantes.</p>
+          </div>
+          <div class="level-grid" id="categoryLevels"></div>
+        </div>
+      </section>
+
+      <section class="section section--soft" id="categoryResourcesSection" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Disponible dès maintenant</p>
+              <h2>Ressources du <em>cycle</em></h2>
+            </div>
+            <a class="text-link" href="#catalogue" data-route="catalogue" data-reset="true" data-category="" id="categoryCatalogLink">Voir dans le catalogue <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+          <div class="books-grid" id="categoryResources"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================== NIVEAU (matières) ============================== -->
+    <section class="page" id="page-niveau" data-page="niveau" hidden>
+      <div class="page-hero page-hero--sub">
+        <div class="container">
+          <nav class="breadcrumb" id="levelBreadcrumb" aria-label="Fil d'Ariane"></nav>
+          <div class="page-hero-inner">
+            <div>
+              <p class="eyebrow" id="levelEyebrow">Niveau</p>
+              <h1 id="levelTitle">Niveau</h1>
+              <p class="page-hero-lead" id="levelLead"></p>
+              <p class="level-exclude-note" id="levelExcludeNote" hidden></p>
+            </div>
+            <div class="page-hero-badge" aria-hidden="true">
+              <span class="page-hero-badge-icon"><svg class="icon"><use href="#icon-book-open"></use></svg></span>
+              <div><strong id="levelBadgeTitle">6 matières</strong><span id="levelBadgeText">à explorer</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Étape 3 du parcours</p>
+              <h2>Choisissez une <em>matière</em></h2>
+            </div>
+            <p class="section-lead">Chaque matière rassemble ses cours, exercices, corrigés, devoirs, compositions et documents pédagogiques.</p>
+          </div>
+          <div class="subject-grid" id="levelSubjects"></div>
+        </div>
+      </section>
+
+      <section class="section section--soft" id="levelResourcesSection" hidden>
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Disponible dès maintenant</p>
+              <h2>Ressources de <em>la classe</em></h2>
+            </div>
+            <a class="text-link" href="#catalogue" data-route="catalogue" data-reset="true" data-level="" id="levelCatalogLink">Voir dans le catalogue <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+          <div class="books-grid" id="levelResources"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================== MATIÈRE (ressources) ============================== -->
+    <section class="page" id="page-matiere" data-page="matiere" hidden>
+      <div class="page-hero page-hero--sub">
+        <div class="container">
+          <nav class="breadcrumb" id="subjectBreadcrumb" aria-label="Fil d'Ariane"></nav>
+          <div class="page-hero-inner">
+            <div>
+              <p class="eyebrow" id="subjectEyebrow">Matière</p>
+              <h1 id="subjectTitle">Matière</h1>
+              <p class="page-hero-lead" id="subjectLead"></p>
+            </div>
+            <div class="page-hero-badge" aria-hidden="true">
+              <span class="page-hero-badge-icon"><svg class="icon"><use href="#icon-folder"></use></svg></span>
+              <div><strong id="subjectBadgeTitle">0 ressource</strong><span id="subjectBadgeText">Cours, exercices, corrigés…</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="subject-toolbar">
+            <div class="type-pills" id="subjectTypeTabs" role="tablist" aria-label="Filtrer par type de ressource"></div>
+            <p class="results-count" id="subjectResultsCount" aria-live="polite"></p>
+          </div>
+          <div class="books-grid" id="subjectResources"></div>
+
+          <div class="empty-state" id="subjectEmpty" hidden>
+            <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg></span>
+            <h3 id="subjectEmptyTitle">Ressources en préparation</h3>
+            <p id="subjectEmptyText">Les ressources de cette matière seront ajoutées progressivement.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" id="subjectShowAll" type="button" hidden>Afficher toutes les ressources</button>
+              <a class="btn btn-outline" href="#catalogue" data-route="catalogue" data-reset="true">Parcourir le catalogue</a>
+            </div>
+          </div>
+
+          <div class="siblings" id="subjectSiblings" hidden></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================== MES LECTURES ============================== -->
+    <section class="page" id="page-mes-lectures" data-page="mes-lectures" hidden>
+      <div class="page-hero">
+        <div class="container page-hero-inner">
+          <div>
+            <p class="eyebrow">Votre espace</p>
+            <h1>Mes <em>lectures</em></h1>
+            <p class="page-hero-lead">Votre étagère personnelle : retrouvez les ressources enregistrées et reprenez votre lecture là où vous l'avez laissée.</p>
+          </div>
+          <div class="page-hero-badge" aria-hidden="true">
+            <span class="page-hero-badge-icon"><svg class="icon"><use href="#icon-bookmark"></use></svg></span>
+            <div><strong>100 % privé</strong><span>enregistré sur cet appareil</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container my-library">
+        <div class="library-stats" id="libraryStats"></div>
+        <div class="library-tabs" role="tablist" aria-label="Mes lectures">
+          <button class="library-tab is-active" id="tabSaved" type="button" role="tab" aria-selected="true" aria-controls="librarySaved" data-tab="saved">Enregistrés <span class="tab-count" id="tabSavedCount">0</span></button>
+          <button class="library-tab" id="tabHistory" type="button" role="tab" aria-selected="false" aria-controls="libraryHistory" data-tab="history">Historique <span class="tab-count" id="tabHistoryCount">0</span></button>
+        </div>
+        <div class="library-panel" id="librarySaved" role="tabpanel" aria-labelledby="tabSaved"></div>
+        <div class="library-panel" id="libraryHistory" role="tabpanel" aria-labelledby="tabHistory" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============================== À PROPOS ============================== -->
+    <section class="page" id="page-a-propos" data-page="a-propos" hidden>
+      <div class="page-hero page-hero--about">
+        <div class="container page-hero-inner">
+          <div>
+            <p class="eyebrow">À propos</p>
+            <h1>Une bibliothèque scolaire ouverte, pensée pour <em>réussir.</em></h1>
+            <p class="page-hero-lead">Le Rendez-vous du Savoir rassemble les ressources utiles aux élèves du Primaire, du Collège et du Secondaire : cours, exercices, corrigés, devoirs, compositions et documents pédagogiques, dans un espace clair et accessible à chacun.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container about-content">
+        <section class="about-manifesto">
+          <p class="about-big">« La réussite n'est rien d'autre que la volonté. »</p>
+          <div class="about-manifesto-side">
+            <p>Le Rendez-vous du Savoir est né d'une conviction simple : chaque élève mérite de trouver facilement les ressources dont il a besoin pour apprendre et progresser. Pas de compte à créer, pas de paiement, pas de distraction inutile : seulement des supports pédagogiques classés avec soin.</p>
+            <p>Du Cours d'initiation à la Terminale, chaque ressource est rangée par catégorie, niveau, matière et type de ressource. Que vous cherchiez un cours complet, une série d'exercices, un corrigé ou une composition, il suffit de suivre le parcours : Catégorie → Niveau → Matière → Ressources.</p>
+          </div>
+        </section>
+
+        <section class="values-section" aria-labelledby="valuesTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Nos engagements</p>
+              <h2 id="valuesTitle">Ce qui nous <em>anime</em></h2>
+            </div>
+          </div>
+          <div class="values-grid">
+            <article class="value-card">
+              <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg></span>
+              <h3>Accessible à tous</h3>
+              <p>Une interface claire, rapide et confortable sur ordinateur comme sur téléphone ou tablette, sans compétence technique requise.</p>
+            </article>
+            <article class="value-card">
+              <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg></span>
+              <h3>Gratuit et ouvert</h3>
+              <p>Toutes les ressources sont consultables et téléchargeables librement. Aucun abonnement, aucune inscription, aucune publicité.</p>
+            </article>
+            <article class="value-card">
+              <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+              <h3>Respectueux de votre vie privée</h3>
+              <p>Favoris et historique restent stockés dans votre navigateur. Aucune donnée personnelle n'est collectée ni envoyée.</p>
+            </article>
+            <article class="value-card">
+              <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>
+              <h3>Organisé par niveau et matière</h3>
+              <p>Un parcours simple en quatre étapes — catégorie, niveau, matière, ressources — pour trouver le bon support en quelques secondes.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about-grid" id="faq">
+          <div class="about-faq">
+            <p class="eyebrow">Questions fréquentes</p>
+            <h2>Tout ce qu'il faut <em>savoir</em></h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>La bibliothèque est-elle vraiment gratuite ?<span class="faq-icon" aria-hidden="true"></span></summary>
+                <div class="faq-answer"><p>Oui. Toutes les ressources du catalogue sont consultables en ligne et téléchargeables gratuitement, sans inscription ni carte bancaire.</p></div>
+              </details>
+              <details class="faq-item">
+                <summary>Ai-je besoin de créer un compte ?<span class="faq-icon" aria-hidden="true"></span></summary>
+                <div class="faq-answer"><p>Non. La lecture est immédiate. Vos favoris et votre historique de lecture sont enregistrés localement dans votre navigateur, sur votre appareil uniquement.</p></div>
+              </details>
+              <details class="faq-item">
+                <summary>Comment trouver une ressource pour ma classe ?<span class="faq-icon" aria-hidden="true"></span></summary>
+                <div class="faq-answer"><p>Suivez le parcours : choisissez une catégorie (Primaire, Collège ou Secondaire) sur l'accueil, puis votre niveau, puis la matière. Toutes les ressources de cette matière s'affichent, classées par type : cours, exercices, corrigés, devoirs, compositions et documents pédagogiques. Vous pouvez aussi tout filtrer depuis le catalogue.</p></div>
+              </details>
+              <details class="faq-item">
+                <summary>Quelles matières sont disponibles au Collège ?<span class="faq-icon" aria-hidden="true"></span></summary>
+                <div class="faq-answer"><p>En Sixième, Cinquième, Quatrième et Troisième : Mathématiques, SVT, Français, Anglais et Histoire-Géographie. La Physique-Chimie s'ajoute en Quatrième et en Troisième (elle n'est pas enseignée en Sixième ni en Cinquième).</p></div>
+              </details>
+              <details class="faq-item">
+                <summary>Comment lire une ressource en ligne ?<span class="faq-icon" aria-hidden="true"></span></summary>
+                <div class="faq-answer"><p>Cliquez sur « Lire en ligne » depuis la fiche d'une ressource : le lecteur PDF intégré s'ouvre. Vous pouvez aussi télécharger le fichier ou l'ouvrir dans un nouvel onglet depuis la barre d'outils du lecteur.</p></div>
+              </details>
+              <details class="faq-item">
+                <summary>Mes données sont-elles conservées ?<span class="faq-icon" aria-hidden="true"></span></summary>
+                <div class="faq-answer"><p>Seuls vos favoris, votre historique et votre préférence de thème sont enregistrés dans le stockage local de votre navigateur. Vous pouvez les effacer à tout moment depuis « Mes lectures » ou les paramètres de votre navigateur.</p></div>
+              </details>
+            </div>
+          </div>
+
+          <aside class="about-aside">
+            <div class="aside-card aside-card--dark">
+              <p class="eyebrow eyebrow--light">La bibliothèque en chiffres</p>
+              <div class="aside-stats">
+                <div><strong id="aboutBooksCount">15</strong><span>ressources</span></div>
+                <div><strong id="aboutPagesCount">3 042</strong><span>pages à explorer</span></div>
+                <div><strong id="aboutCategoriesCount">3</strong><span>catégories</span></div>
+                <div><strong id="aboutLevelsCount">12</strong><span>niveaux scolaires</span></div>
+              </div>
+            </div>
+            <div class="aside-card">
+              <span class="aside-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg></span>
+              <h3>Un projet qui grandit</h3>
+              <p>Le catalogue a vocation à s'enrichir régulièrement : chaque nouveau document ajouté vient compléter une matière et un niveau du parcours.</p>
+              <a class="text-link" href="#catalogue" data-route="catalogue" data-reset="true">Parcourir les ressources <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============================== ADMINISTRATION ============================== -->
+    <section class="page" id="page-admin" data-page="admin" hidden>
+      <div class="container admin-shell">
+        <div class="admin-app" id="adminApp">
+          <div class="admin-card admin-center">
+            <span class="admin-spinner" aria-hidden="true"></span>
+            <p class="admin-lead">Chargement de l'espace d'administration…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== PIED DE PAGE ============================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand--light" href="#accueil" data-route="accueil" aria-label="Le Rendez-vous du Savoir — Retour à l'accueil">
+          <img class="brand-logo" src="public/images/logo-rvs.png" alt="" width="48" height="48" onerror="this.onerror=null;this.src='public/images/logo-rvs.svg';">
+          <span class="brand-text">
+            <span class="brand-name">Le Rendez-vous du Savoir</span>
+            <span class="brand-sub">Bibliothèque scolaire numérique</span>
+          </span>
+        </a>
+        <p class="footer-slogan">« La réussite n'est rien d'autre que la volonté. »</p>
+        <p>Des ressources scolaires utiles, classées par catégorie, niveau et matière, à portée de clic.</p>
+        <span class="footer-pill"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Accès libre · Sans inscription</span>
+      </div>
+
+      <nav class="footer-col" aria-label="Parcours par catégorie">
+        <h3>Parcours</h3>
+        <a href="#categorie/primaire"><svg class="icon" aria-hidden="true"><use href="#icon-pencil"></use></svg> Primaire</a>
+        <a href="#categorie/college"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg> Collège</a>
+        <a href="#categorie/secondaire"><svg class="icon" aria-hidden="true"><use href="#icon-graduation"></use></svg> Secondaire</a>
+        <a href="#catalogue" data-route="catalogue" data-reset="true">Tout le catalogue</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Niveaux">
+        <h3>Niveaux</h3>
+        <a href="#niveau/college/sixieme">Sixième</a>
+        <a href="#niveau/college/troisieme">Troisième</a>
+        <a href="#niveau/secondaire/seconde">Seconde</a>
+        <a href="#niveau/secondaire/terminale">Terminale</a>
+      </nav>
+
+      <nav class="footer-col" aria-label="Informations">
+        <h3>Informations</h3>
+        <a href="#a-propos" data-route="a-propos">Notre mission</a>
+        <a href="#a-propos" data-route="a-propos" data-anchor="faq">Questions fréquentes</a>
+        <a href="#mes-lectures" data-route="mes-lectures">Mes lectures</a>
+        <a href="#admin" data-route="admin"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg> Administration</a>
+        <span class="footer-note"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg> Données locales et privées</span>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 Le Rendez-vous du Savoir — Bibliothèque scolaire numérique. Tous droits réservés aux auteurs des ressources.</p>
+      <p>La réussite n'est rien d'autre que la volonté.</p>
+    </div>
+  </footer>
+
+  <!-- ============================== FICHE RESSOURCE (MODALE) ============================== -->
+  <div class="modal" id="bookModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" type="button" data-close-modal aria-label="Fermer la fiche de la ressource"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ============================== LECTEUR PDF ============================== -->
+  <div class="reader" id="reader" hidden aria-hidden="true">
+    <div class="reader-shell" id="readerShell" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <header class="reader-bar">
+        <button class="reader-back" id="readerClose" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg><span>Retour</span></button>
+        <div class="reader-meta">
+          <div class="reader-mini" id="readerMini" aria-hidden="true"></div>
+          <div class="reader-titles">
+            <strong id="readerTitle">Titre de la ressource</strong>
+            <span id="readerAuthor">Auteur</span>
+          </div>
+        </div>
+        <div class="reader-actions">
+          <button class="icon-btn" id="readerFullscreen" type="button" aria-label="Passer en plein écran" title="Plein écran"><svg class="icon" aria-hidden="true"><use href="#icon-maximize"></use></svg></button>
+          <a class="btn btn-outline btn-sm" id="readerOpen" href="#" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg><span class="hide-sm">Nouvel onglet</span></a>
+          <a class="btn btn-primary btn-sm" id="readerDownload" href="#" download title="Télécharger le PDF"><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg><span class="hide-sm">Télécharger</span></a>
+        </div>
+      </header>
+      <div class="reader-body">
+        <div class="reader-loading" id="readerLoading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Ouverture de la ressource…</p>
+        </div>
+        <iframe id="readerFrame" title="Lecteur PDF de la ressource" allowfullscreen></iframe>
+        <div class="reader-fallback" id="readerFallback" hidden>
+          <span class="reader-fallback-icon" aria-hidden="true"><svg class="icon"><use href="#icon-file-text"></use></svg></span>
+          <h2 id="readerFallbackTitle">Lire la ressource dans un nouvel onglet</h2>
+          <p>Votre navigateur ne permet pas d'afficher le PDF directement dans la page. Ouvrez-le dans un nouvel onglet pour le consulter, ou téléchargez-le sur votre appareil.</p>
+          <div class="reader-fallback-actions">
+            <a class="btn btn-primary btn-lg" id="readerFallbackOpen" href="#" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg> Ouvrir la ressource</a>
+            <a class="btn btn-outline btn-lg" id="readerFallbackDownload" href="#" download><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg> Télécharger le PDF</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+  <button class="to-top" id="toTop" type="button" aria-label="Revenir en haut de la page" hidden><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></button>
+
+  <noscript><div class="noscript-message">Veuillez activer JavaScript dans votre navigateur pour profiter de la bibliothèque.</div></noscript>
+
+  <!-- Données locales (repli hors ligne) → configuration Supabase → chargeur -->
+  <script src="data/books.js"></script>
+  <script src="data/supabase.js"></script>
+  <script src="assets/js/data-loader.js"></script>
+</body>
+</html>
