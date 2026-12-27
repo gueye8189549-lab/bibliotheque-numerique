@@ -4,7 +4,7 @@
 
 **Le Rendez-vous du Savoir** est une bibliothèque scolaire numérique en français, pensée pour les élèves du **Primaire**, du **Collège** et du **Secondaire**. Chaque ressource se trouve en quelques gestes : **Catégorie → Niveau → Matière → Ressources**.
 
-Le site fonctionne entièrement dans le navigateur, sans serveur applicatif et sans inscription pour les visiteurs. Toutes les fonctionnalités de lecture (lecteur PDF, favoris, historique, thème) sont conservées localement sur l'appareil du visiteur. Un espace d'administration protégé (`#admin`), adossé à Supabase Auth, permet à l'équipe de la bibliothèque d'ajouter, modifier et publier les ressources et d'héberger les PDF dans Supabase Storage.
+Le site fonctionne entièrement dans le navigateur, sans serveur applicatif. La consultation du catalogue, la lecture en ligne et le téléchargement des PDF restent libres et gratuits, **sans compte obligatoire**. Les visiteurs qui le souhaitent peuvent créer un **compte visiteur facultatif** (adresse e-mail, prénom facultatif, mot de passe), avec **mot de passe oublié** et réinitialisation par e-mail. Toutes les fonctionnalités de lecture (lecteur PDF, favoris, historique, thème) sont conservées localement sur l'appareil du visiteur. Un espace d'administration protégé (`#admin`), adossé à Supabase Auth, permet à l'équipe de la bibliothèque d'ajouter, modifier et publier les ressources et d'héberger les PDF dans Supabase Storage.
 
 ---
 
@@ -18,6 +18,7 @@ Le site fonctionne entièrement dans le navigateur, sans serveur applicatif et s
 - **Fiche détaillée** de chaque ressource : catégorie, niveau, matière, type, résumé, métadonnées, aperçu réel de la première page, actions (lire, télécharger, enregistrer, partager) et suggestions « À découvrir également ».
 - **Lecteur PDF intégré** : lecture en ligne dans une interface plein écran (plein écran, nouvel onglet et téléchargement), sans quitter le site. Sur les navigateurs Android, qui n'affichent pas les PDF dans une page, le lecteur propose d'ouvrir la ressource dans un nouvel onglet ou de la télécharger.
 - **Mes lectures** : favoris et historique de lecture conservés dans le navigateur (`localStorage`), statistiques personnelles, reprise d'une lecture en un clic.
+- **Compte visiteur facultatif (`#compte`)** : inscription par e-mail avec confirmation, connexion, déconnexion, prénom modifiable, changement de mot de passe et **mot de passe oublié** avec lien de réinitialisation sécurisé. La session visiteur est distincte de celle de l'administration. Voir « Comptes visiteurs ».
 - **Confort** : thème clair / sombre mémorisé, interface responsive (Android, iPhone, tablettes, ordinateurs), navigation au clavier, lien profond vers une ressource (`?livre=<id>`).
 - **Base Supabase (option)** : le catalogue et la taxonomie peuvent être lus depuis une base Supabase (clé publique publishable/anon + RLS), avec repli local automatique si la base est vide ou injoignable. Voir « Base de données Supabase ».
 - **Espace d'administration protégé (`#admin`)** : connexion par e-mail et mot de passe via **Supabase Auth**, réservée aux comptes autorisés (RLS d'écriture), pour créer, modifier, mettre en avant, dépublier (brouillon) ou supprimer des ressources et téléverser PDF et aperçus dans **Supabase Storage**. Voir « Espace d'administration ».
@@ -61,8 +62,9 @@ Le site peut lire tout son contenu — catégories, niveaux, matières, types de
 
 1. `data/books.js` charge le catalogue local (secours hors ligne).
 2. `data/supabase.js` fournit l'URL et la clé publique du projet, si elles sont renseignées.
-3. `assets/js/data-loader.js` interroge l'API REST auto-générée de Supabase (tables `categories`, `subjects`, `resource_types`, `subject_groups`, `subject_group_items`, `levels`, `resources`), remplace les données locales par celles de la base, puis lance l'application (`assets/js/app.js`).
-4. En cas de problème (base non initialisée, erreur réseau, délai dépassé), le site utilise automatiquement le catalogue local et l'explique dans la console du navigateur (avertissement `[RVS]`).
+3. `assets/js/account.js` prépare l'espace « Mon compte » (`#compte`) et capture les éventuels paramètres d'un lien e-mail (confirmation ou réinitialisation du mot de passe) avant le démarrage du routeur.
+4. `assets/js/data-loader.js` interroge l'API REST auto-générée de Supabase (tables `categories`, `subjects`, `resource_types`, `subject_groups`, `subject_group_items`, `levels`, `resources`), remplace les données locales par celles de la base, puis lance l'application (`assets/js/app.js`).
+5. En cas de problème (base non initialisée, erreur réseau, délai dépassé), le site utilise automatiquement le catalogue local et l'explique dans la console du navigateur (avertissement `[RVS]`).
 
 Pour vérifier la source active : dans la console du navigateur (F12), tapez `RVS_DATA_SOURCE` → `"supabase"` ou `"local"`.
 
@@ -199,6 +201,61 @@ L'espace d'administration est une page du site (lien **Administration** dans le 
 
 ---
 
+## 👤 Comptes visiteurs facultatifs (`#compte`)
+
+Les comptes visiteurs sont **entièrement facultatifs** : le catalogue, la lecture des PDF, les favoris et l'historique restent accessibles **sans compte**. Un visiteur qui le souhaite peut créer un compte pour retrouver plus facilement son espace personnel ; il n'y est jamais obligé. La session visiteur est **distincte** de la session d'administration (`rvs:admin-session`) et ne donne **aucun droit d'écriture** sur les tables ni sur Storage : l'espace `#admin` reste réservé aux e-mails listés dans `public.admins`.
+
+### Adresses
+
+| Vue | Adresse |
+| --- | --- |
+| Mon compte (connexion, inscription ou profil selon la session) | `index.html#compte` |
+| Connexion | `index.html#compte/connexion` |
+| Créer un compte | `index.html#compte/inscription` |
+| Mot de passe oublié | `index.html#compte/mot-de-passe-oublie` |
+| Nouveau mot de passe (depuis un lien reçu par e-mail) | `index.html#compte/nouveau-mot-de-passe` |
+
+Une sous-route inconnue (ou `#compte/inscription` / `#compte/connexion` quand on est déjà connecté) est ramenée vers `#compte`. L'accès se fait par le bouton **Mon compte** de l'en-tête, le menu mobile ou le pied de page. Le lien **Mot de passe oublié ?** de la connexion administrateur renvoie vers le même formulaire.
+
+### Ce que l'on peut faire
+
+- **Créer un compte** : adresse e-mail, prénom facultatif (2 à 40 caractères) et mot de passe (8 caractères minimum, avec confirmation et bouton œil). Si la confirmation d'e-mail est activée dans Supabase, un message invite à ouvrir le lien reçu, avec un bouton pour renvoyer l'e-mail de confirmation.
+- **Confirmer son adresse** : le lien du message connecte automatiquement le visiteur et affiche son profil.
+- **Se connecter / se déconnecter** : la session est mémorisée dans le navigateur, rafraîchie avant expiration et synchronisée entre les onglets ouverts (connexion ou déconnexion répercutée immédiatement).
+- **Gérer son profil** : prénom modifiable ou effaçable, statistiques de lecture, changement de mot de passe (mot de passe actuel + nouveau + confirmation), déconnexion.
+- **Mot de passe oublié** : saisie de l'adresse e-mail, envoi d'un lien de réinitialisation, puis choix d'un nouveau mot de passe sur `#compte/nouveau-mot-de-passe`. Le lien est à usage unique et expire au bout d'un délai défini par Supabase ; un lien expiré propose d'en redemander un.
+- **Messages clairs** : erreurs de champs sous chaque champ (focus automatique), messages de succès en bandeau et notifications, pannes réseau signalées sans perdre la saisie, mode hors ligne si Supabase n'est pas configuré (« Comptes indisponibles pour le moment ») — le catalogue restant accessible.
+
+### Configuration Supabase nécessaire
+
+1. **Authentication → Providers → Email** : activez le fournisseur **Email** et vérifiez que **Confirm email** est activé (dans un projet neuf, Supabase n'accepte pas la première connexion avant confirmation si cette option est active ; sinon, décochez-la pour un test). Le site gère les deux cas.
+2. **Authentication → URL Configuration** : renseignez **Site URL** avec l'adresse publiée (`https://gueye8189549-lab.github.io/bibliotheque-numerique/`) et ajoutez dans **Redirect URLs** les adresses autorisées, par exemple `https://gueye8189549-lab.github.io/bibliotheque-numerique/**` et, pour les essais locaux, `http://localhost:8000/**`. Sans cela, les liens de confirmation et de réinitialisation renvoyés par e-mail peuvent pointer vers une mauvaise adresse.
+3. **E-mails** : l'envoi utilise le service d'e-mails intégré de Supabase (quota horaire limité) ou votre **SMTP personnalisé** (Authentication → SMTP Settings). Les modèles d'e-mails se personnalisent dans **Authentication → Email Templates** (templates *Confirm signup* et *Reset password*).
+4. **Comptes** : les inscriptions créées depuis le site apparaissent dans **Authentication → Users**. Les supprimer ou les modifier se fait dans le tableau de bord Supabase. Aucune table supplémentaire n'est nécessaire, et aucun compte visiteur n'a accès à l'administration.
+
+> 🔒 **Sécurité** : le site n'utilise que l'**URL du projet** et la **clé publique** de `data/supabase.js` (`sb_publishable_…` ou ancienne clé anon). Les appels anonymes (inscription, connexion, mot de passe oublié, renvoi de confirmation, vérification) n'envoient que l'en-tête `apikey` ; les appels authentifiés (profil, mot de passe, déconnexion) envoient `Authorization: Bearer <access_token>` et jamais la clé publique. Une clé secrète (`sb_secret_…` / `service_role`) est refusée et le module passe en mode hors ligne sans l'envoyer sur le réseau. Les jetons de session sont stockés uniquement dans le `localStorage` du visiteur (`rvs:user-session`) ; le paramètre PKCE éventuel (`rvs:account-pkce`) est effacé après usage. Les paramètres présents dans l'URL (jetons, `code`, `token_hash`, erreurs) sont capturés au chargement puis **retirés de la barre d'adresse** (`history.replaceState`).
+
+### Flux des liens reçus par e-mail
+
+- **Lien usuel (flux implicite)** : Supabase redirige vers l'adresse configurée avec les jetons dans le fragment (`#access_token=…&refresh_token=…&type=recovery` ou `type=signup`). Le module les adopte, vérifie l'utilisateur (`GET /auth/v1/user`) puis nettoie l'URL vers `#compte` ou `#compte/nouveau-mot-de-passe`.
+- **`?token_hash=…&type=…`** : vérifié auprès de `POST /auth/v1/verify` avant d'ouvrir la session.
+- **`?code=…` (PKCE)** : échangé via `POST /auth/v1/token?grant_type=pkce` avec le vérificateur conservé dans `rvs:account-pkce` du navigateur qui a fait la demande ; sans ce vérificateur, un message explique que le lien doit être ouvert dans le même navigateur.
+- **Lien expiré ou en erreur** : écrans dédiés « Réinitialisation du mot de passe » (lien expiré) ou « Lien invalide ou expiré », avec liens pour demander un nouveau lien ou revenir à la connexion.
+
+### Fichiers concernés
+
+| Fichier | Rôle |
+| --- | --- |
+| `assets/js/account.js` | Module complet des comptes visiteurs : configuration, client REST Supabase Auth, session et rafraîchissement, synchronisation inter-onglets, capture des liens e-mail, vues et formulaires, validation et messages. Chargé dans `index.html` après `data/supabase.js` et avant `data-loader.js`. |
+| `assets/css/styles.css` | Styles `.account-*`, bouton **Mon compte** de l'en-tête, badge du menu mobile, thème sombre, responsive et `prefers-reduced-motion`. |
+| `index.html` | Section `#page-compte` (`data-page="compte"`), bouton `#accountNavBtn`, lien du menu mobile, lien du pied de page, icônes SVG (`user`, `mail`, `lock`, `eye`, `eye-off`) et chargement d'`account.js`. |
+| `assets/js/app.js` | Route `compte` dans `ROUTES`, titres d'onglet et état actif de la navigation. |
+| `assets/js/admin.js` | Lien **Mot de passe oublié ?** dans la connexion administrateur. |
+
+Clés de stockage locales : `rvs:user-session` (session visiteur : jetons, expiration, profil), `rvs:account-pkce` (vérificateur PKCE temporaire), `lumen:favorites`, `lumen:history`, `lumen:theme` (inchangées).
+
+---
+
 ## 🌐 Publier le site sur GitHub Pages
 
 > ✅ **Site en ligne :** <https://gueye8189549-lab.github.io/bibliotheque-numerique/> — dépôt public : <https://github.com/gueye8189549-lab/bibliotheque-numerique>. Le workflow GitHub Actions est déjà activé (source **GitHub Actions**) : chaque modification envoyée sur `main` est redéployée automatiquement en une à deux minutes.
@@ -275,9 +332,10 @@ Le site est une page unique à routage par ancre (`#…`), ce qui permet de part
 | Niveau | `index.html#niveau/college/sixieme` |
 | Matière | `index.html#matiere/secondaire/terminale/mathematiques` |
 | Fiche d'une ressource | `index.html?livre=<id>#catalogue` (ou simplement `?livre=<id>`) |
+| Mon compte (visiteur, facultatif) | `index.html#compte` · `#compte/connexion` · `#compte/inscription` · `#compte/mot-de-passe-oublie` · `#compte/nouveau-mot-de-passe` |
 | Administration | `index.html#admin` |
 
-Les adresses invalides sont automatiquement ramenées vers la page la plus proche (par exemple une matière hors programme renvoie vers la page du niveau). Pour partager un lien profond vers une ressource à partir d'un fichier local, utilisez `index.html?livre=<id>`. L'espace `#admin` n'est pas référencé dans le menu principal : on y accède par le lien **Administration** du pied de page ou par l'adresse directe.
+Les adresses invalides sont automatiquement ramenées vers la page la plus proche (par exemple une matière hors programme renvoie vers la page du niveau). Pour partager un lien profond vers une ressource à partir d'un fichier local, utilisez `index.html?livre=<id>`. L'espace `#admin` n'est pas référencé dans le menu principal : on y accède par le lien **Administration** du pied de page ou par l'adresse directe. Le compte visiteur, lui, est accessible par le bouton **Mon compte** de l'en-tête, le menu mobile et le pied de page.
 
 ---
 
@@ -313,7 +371,7 @@ Chaque ressource possède une couverture SVG originale, générée par le site �
 
 ```text
 bibliotheque-numerique/
-├── index.html                  # Page unique (accueil, catégorie, niveau, matière, catalogue, mes lectures, à propos, #admin)
+├── index.html                  # Page unique (accueil, catégorie, niveau, matière, catalogue, mes lectures, à propos, #compte, #admin)
 ├── demarrer.bat                # Lancement du serveur local sous Windows
 ├── .nojekyll                   # Pour GitHub Pages : servir les fichiers tels quels
 ├── .github/
@@ -342,6 +400,7 @@ bibliotheque-numerique/
     │   ├── favicon.svg         # Favicon de secours aux couleurs du site
     │   └── previews/           # Aperçus JPG de la première page de chaque ressource
     └── js/
+        ├── account.js          # Comptes visiteurs facultatifs (#compte) : Supabase Auth, session, liens e-mail (chargé avant data-loader.js)
         ├── data-loader.js      # Lit Supabase (si configuré) puis lance app.js et admin.js — repli local automatique
         ├── app.js              # Toute la logique publique (routage, couvertures, catalogue, lecteur, favoris…)
         └── admin.js            # Espace d'administration (#admin) : connexion, CRUD, téléversements, migration Storage
@@ -459,7 +518,7 @@ Les compteurs, filtres du catalogue, cartes de l'accueil et pages de niveau se m
 
 ## 🔐 Données, vie privée et droits
 
-- **Vie privée** : aucune donnée personnelle n'est collectée auprès des visiteurs. Les favoris, l'historique de lecture et le thème sont stockés uniquement dans le navigateur de chaque visiteur. Les clés de stockage sont conservées depuis la première version du site (`lumen:favorites`, `lumen:history`, `lumen:theme`) afin que les favoris et l'historique des visiteurs existants ne soient pas perdus. Effacer les données du site remet tout à zéro. Lorsque Supabase est configuré, le site y effectue des lectures anonymes du catalogue (clé publique publishable/anon, RLS en lecture seule pour les visiteurs) ; aucune donnée de visiteur n'est envoyée à Supabase. Seul l'administrateur qui se connecte volontairement sur `#admin` envoie son e-mail et son mot de passe à Supabase Auth ; son jeton de session est conservé dans le `localStorage` de son navigateur (`rvs:admin-session`) et supprimé à la déconnexion ou à l'expiration. Aucun mot de passe, aucune clé secrète et aucun jeton n'est écrit dans les fichiers du site.
+- **Vie privée** : la consultation du catalogue, la lecture et le téléchargement des PDF restent anonymes et **sans compte**. Les favoris, l'historique de lecture et le thème sont stockés uniquement dans le navigateur de chaque visiteur, sous les clés conservées depuis la première version du site (`lumen:favorites`, `lumen:history`, `lumen:theme`), afin que les données des visiteurs existants ne soient pas perdues. Effacer les données du site remet ces éléments à zéro. Lorsque Supabase est configuré, le site y effectue des lectures anonymes du catalogue (clé publique publishable/anon, RLS en lecture seule pour les visiteurs). Seuls les visiteurs qui créent **volontairement** un compte facultatif envoient leur adresse e-mail, leur prénom éventuel et leur mot de passe à Supabase Auth (le mot de passe n'est jamais écrit dans les fichiers du site) ; leur jeton de session est conservé dans le `localStorage` de leur navigateur (`rvs:user-session`) et supprimé à la déconnexion ou à l'expiration. De même, l'administrateur qui se connecte volontairement sur `#admin` utilise Supabase Auth et sa session `rvs:admin-session`. Aucun mot de passe, aucune clé secrète et aucun jeton n'est écrit dans les fichiers du site ; les comptes visiteurs ne donnent aucun droit d'écriture sur les contenus.
 - **Droits des documents** : les PDF proviennent de la bibliothèque personnelle de l'utilisateur et restent la propriété de leurs auteurs et éditeurs respectifs. Avant toute publication en ligne, vérifiez que vous disposez du droit de diffuser chaque document ; pour un usage privé ou pédagogique, indiquez clairement les sources et les auteurs.
 - **Partage** : le bouton « Partager » copie un lien profond de la forme `…/?livre=<id>#catalogue` qui ouvre directement la fiche de la ressource.
 
@@ -481,6 +540,11 @@ Les compteurs, filtres du catalogue, cartes de l'accueil et pages de niveau se m
 | Erreur 403 / « row-level security policy » lors d'un enregistrement ou d'un téléversement | L'e-mail du compte connecté n'est pas dans `public.admins`, ou `supabase/admin.sql` n'a pas été exécuté / a été écrasé par une ré-exécution de `setup.sql` / `schema.sql` : relancez `supabase/admin.sql`. |
 | La migration Storage échoue avec « lecture impossible — ouvrez le site via http:// » | La migration lit les fichiers locaux par requête HTTP et ne fonctionne pas en `file://`. Ouvrez le site via `demarrer.bat` (`http://localhost:8000`) ou depuis GitHub Pages, puis relancez **Héberger les fichiers**. |
 | Un PDF ou un aperçu hébergé dans Storage renvoie 404 / accès refusé | Vérifiez que le bucket `books` existe et est **public** (Storage → `books`), et que l'URL enregistrée dans la ressource commence par `https://<projet>.supabase.co/storage/v1/object/public/books/…`. Le script `admin.sql` crée ce bucket automatiquement. |
+| `#compte` affiche « Comptes indisponibles pour le moment » | Le module de compte n'a pas trouvé d'URL et de clé publique valides dans `data/supabase.js` (fichier absent, champs vides, clé secrète refusée) ou le site est hors ligne. Renseignez l'URL du projet et la clé **publishable** (ou **anon**), puis rechargez : le catalogue reste accessible même sans compte. |
+| Les liens de confirmation ou de réinitialisation reçus par e-mail pointent vers `localhost` ou une mauvaise adresse | Dans Supabase : **Authentication → URL Configuration** → **Site URL** = adresse publiée (`https://gueye8189549-lab.github.io/bibliotheque-numerique/`) et ajoutez l'adresse (ou `…/**`) dans **Redirect URLs**. Voir « Comptes visiteurs facultatifs ». |
+| Aucun e-mail de confirmation ou de réinitialisation n'arrive | Vérifiez les courriers indésirables, puis le quota d'e-mails du service intégré Supabase (**Authentication → Rate Limits** / **SMTP Settings**). L'écran d'inscription permet de **renvoyer l'e-mail de confirmation** ; pour un usage suivi, configurez un **SMTP personnalisé**. |
+| Le lien de réinitialisation affiche « Lien invalide ou expiré » ou « Réinitialisation du mot de passe » (expiré) | Un lien e-mail ne sert qu'une fois et expire (durée réglable dans **Authentication → Providers → Email** / **Sessions**). Utilisez « Demander un nouveau lien » depuis `#compte/mot-de-passe-oublie`. Pour un lien `?code=…` (PKCE), ouvrez-le dans le même navigateur que celui où la demande a été faite. |
+| Connexion visiteur refusée alors que le mot de passe est correct | Le compte n'est probablement pas confirmé : ouvrez l'e-mail de confirmation (ou renvoyez-le depuis l'écran d'inscription / la connexion), ou vérifiez **Authentication → Users** dans Supabase. Un compte créé dans le tableau de bord n'a pas de mot de passe utilisable par le visiteur tant que celui-ci ne l'a pas défini via « Mot de passe oublié ? ». |
 | Le déploiement GitHub Pages ne se lance pas | **Settings → Pages → Build and deployment → Source** doit être réglé sur **GitHub Actions**, le fichier `.github/workflows/pages.yml` doit exister sur la branche `main` (ou `master`), et l'onglet **Actions** montre le journal du workflow. |
 | Le port 8000 est déjà utilisé | Lancez `python -m http.server 8080` puis ouvrez `http://localhost:8080/index.html`. |
 | Les favoris ne sont pas conservés | Vérifiez que le navigateur n'est pas en navigation privée et autorise le stockage local. |

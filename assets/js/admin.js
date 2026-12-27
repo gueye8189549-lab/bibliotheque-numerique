@@ -584,6 +584,7 @@
         '</div>' +
         '<button class="btn btn-primary btn-lg btn-block" type="submit">' + icon("shield") + ' Se connecter</button>' +
       '</form>' +
+      '<p class="admin-forgot"><a class="text-link" href="#compte/mot-de-passe-oublie">' + icon("lock") + ' Mot de passe oublié ?</a></p>' +
       '<p class="admin-note">' + icon("info") + '<span>Le compte se crée dans le tableau de bord Supabase : <strong>Authentication → Users → Add user</strong> (cochez « Auto Confirm User »), puis ajoutez son e-mail dans la table <code>public.admins</code> (voir <code>supabase/admin.sql</code>).</span></p>' +
       '<a class="text-link admin-back-link" href="#accueil">' + icon("arrow-left") + ' Retour au site</a>' +
     '</div>';

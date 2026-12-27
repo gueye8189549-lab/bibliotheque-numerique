@@ -40,12 +40,13 @@
   var TYPE_KEYS = Object.keys(RESOURCE_TYPES);
   var PAGE_SIZE = 8;
   var MAX_HISTORY = 20;
-  var ROUTES = ["accueil", "catalogue", "categorie", "niveau", "matiere", "mes-lectures", "a-propos", "admin"];
+  var ROUTES = ["accueil", "catalogue", "categorie", "niveau", "matiere", "mes-lectures", "a-propos", "compte", "admin"];
   var PAGE_TITLES = {
     accueil: SITE.name + " — Bibliothèque scolaire numérique",
     catalogue: "Catalogue — " + SITE.name,
     "mes-lectures": "Mes lectures — " + SITE.name,
     "a-propos": "À propos — " + SITE.name,
+    compte: "Mon compte — " + SITE.name,
     admin: "Administration — " + SITE.name
   };
   var STORAGE_KEYS = {
@@ -1723,7 +1724,7 @@
 
   function setActiveNav(route) {
     var mainRoute = (route === "categorie" || route === "niveau" || route === "matiere") ? "" : route;
-    $$(".nav-link, .mobile-link").forEach(function (link) {
+    $$(".nav-link, .mobile-link, #accountNavBtn").forEach(function (link) {
       var active = !!mainRoute && link.getAttribute("data-route") === mainRoute;
       link.classList.toggle("is-active", active);
       if (active) link.setAttribute("aria-current", "page");
@@ -1764,6 +1765,8 @@
       renderLibrary();
     } else if (route === "a-propos") {
       document.title = PAGE_TITLES["a-propos"];
+    } else if (route === "compte") {
+      document.title = PAGE_TITLES.compte;
     } else if (route === "admin") {
       document.title = PAGE_TITLES.admin;
     }

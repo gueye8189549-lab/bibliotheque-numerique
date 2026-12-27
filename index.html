@@ -207,6 +207,25 @@
     <symbol id="icon-folder" viewBox="0 0 24 24">
       <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.4h7A2.5 2.5 0 0 1 21 9.9v7.6a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M4.5 20.5v-1.6a5.5 5.5 0 0 1 5.5-5.5h4a5.5 5.5 0 0 1 5.5 5.5v1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="m3.8 7.4 8.2 5.8 8.2-5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10.5" width="15" height="10.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.6v2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 24 24">
+      <path d="M10.6 5.7c.5-.1.9-.2 1.4-.2 6 0 9.5 6.5 9.5 6.5a17.4 17.4 0 0 1-2.7 3.6M6.4 6.9A17 17 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.9-.4 4.1-1M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
   </svg>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
@@ -231,6 +250,13 @@
       </nav>
 
       <div class="header-actions">
+        <a class="account-btn" id="accountNavBtn" href="#compte" data-route="compte" aria-label="Mon compte — se connecter ou créer un compte" title="Mon compte — se connecter ou créer un compte">
+          <span class="account-btn-icon">
+            <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+            <span class="account-dot" id="accountNavDot" hidden aria-hidden="true"></span>
+          </span>
+          <span class="account-btn-label">Mon compte</span>
+        </a>
         <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Activer le thème sombre" title="Changer de thème">
           <svg class="icon theme-icon theme-icon--moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
           <svg class="icon theme-icon theme-icon--sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
@@ -250,6 +276,7 @@
         <a class="mobile-link is-active" href="#accueil" data-route="accueil">Accueil <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
         <a class="mobile-link" href="#catalogue" data-route="catalogue">Catalogue <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
         <a class="mobile-link" href="#mes-lectures" data-route="mes-lectures">Mes lectures <span class="nav-badge" id="favCountMobile" hidden>0</span><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
+        <a class="mobile-link" href="#compte" data-route="compte"><span class="mobile-link-main"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> <span id="accountMobileLabel">Se connecter / S'inscrire</span></span> <span class="nav-badge account-mobile-state" id="accountMobileState" hidden>Connecté</span> <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
         <a class="mobile-link" href="#a-propos" data-route="a-propos">À propos <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg></a>
       </nav>
       <div class="mobile-parcours" aria-label="Accès rapide par catégorie">
@@ -332,7 +359,7 @@
               <span class="stage-card-icon stage-card-icon--dark"><svg class="icon" aria-hidden="true"><use href="#icon-book-open"></use></svg></span>
               <div>
                 <strong>Lecture en ligne</strong>
-                <span>PDF · Sans inscription</span>
+                <span>PDF · Accès libre</span>
               </div>
               <span class="stage-card-check"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
             </div>
@@ -426,7 +453,7 @@
               <p class="eyebrow">Simple &amp; immédiat</p>
               <h2>Apprendre, en trois <em>étapes</em></h2>
             </div>
-            <p class="section-lead">Pas de compte, pas d'installation : votre bibliothèque scolaire vous suit, tout simplement.</p>
+            <p class="section-lead">Pas d'installation, pas de compte obligatoire : votre bibliothèque scolaire vous suit, tout simplement.</p>
           </div>
           <div class="steps-grid">
             <article class="step-card">
@@ -502,7 +529,7 @@
           </div>
           <div class="filters-note">
             <span class="filters-note-icon"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg></span>
-            <p><strong>Accès libre &amp; gratuit</strong>Toutes les ressources sont consultables et téléchargeables sans inscription.</p>
+            <p><strong>Accès libre &amp; gratuit</strong>Toutes les ressources sont consultables et téléchargeables librement, sans compte obligatoire.</p>
           </div>
           <button class="btn btn-primary btn-block mobile-apply" id="closeFilters" type="button">Voir les résultats</button>
         </aside>
@@ -739,7 +766,7 @@
         <section class="about-manifesto">
           <p class="about-big">« La réussite n'est rien d'autre que la volonté. »</p>
           <div class="about-manifesto-side">
-            <p>Le Rendez-vous du Savoir est né d'une conviction simple : chaque élève mérite de trouver facilement les ressources dont il a besoin pour apprendre et progresser. Pas de compte à créer, pas de paiement, pas de distraction inutile : seulement des supports pédagogiques classés avec soin.</p>
+            <p>Le Rendez-vous du Savoir est né d'une conviction simple : chaque élève mérite de trouver facilement les ressources dont il a besoin pour apprendre et progresser. Pas de compte obligatoire, pas de paiement, pas de distraction inutile : seulement des supports pédagogiques classés avec soin.</p>
             <p>Du Cours d'initiation à la Terminale, chaque ressource est rangée par catégorie, niveau, matière et type de ressource. Que vous cherchiez un cours complet, une série d'exercices, un corrigé ou une composition, il suffit de suivre le parcours : Catégorie → Niveau → Matière → Ressources.</p>
           </div>
         </section>
@@ -760,12 +787,12 @@
             <article class="value-card">
               <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg></span>
               <h3>Gratuit et ouvert</h3>
-              <p>Toutes les ressources sont consultables et téléchargeables librement. Aucun abonnement, aucune inscription, aucune publicité.</p>
+              <p>Toutes les ressources sont consultables et téléchargeables librement. Aucun abonnement, aucun compte obligatoire, aucune publicité.</p>
             </article>
             <article class="value-card">
               <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
               <h3>Respectueux de votre vie privée</h3>
-              <p>Favoris et historique restent stockés dans votre navigateur. Aucune donnée personnelle n'est collectée ni envoyée.</p>
+              <p>Favoris et historique restent stockés dans votre navigateur. Seul un compte facultatif enregistre votre adresse e-mail, et votre prénom si vous le souhaitez.</p>
             </article>
             <article class="value-card">
               <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>
@@ -782,11 +809,15 @@
             <div class="faq-list">
               <details class="faq-item" open>
                 <summary>La bibliothèque est-elle vraiment gratuite ?<span class="faq-icon" aria-hidden="true"></span></summary>
-                <div class="faq-answer"><p>Oui. Toutes les ressources du catalogue sont consultables en ligne et téléchargeables gratuitement, sans inscription ni carte bancaire.</p></div>
+                <div class="faq-answer"><p>Oui. Toutes les ressources du catalogue sont consultables en ligne et téléchargeables gratuitement, sans compte obligatoire ni carte bancaire.</p></div>
               </details>
               <details class="faq-item">
                 <summary>Ai-je besoin de créer un compte ?<span class="faq-icon" aria-hidden="true"></span></summary>
-                <div class="faq-answer"><p>Non. La lecture est immédiate. Vos favoris et votre historique de lecture sont enregistrés localement dans votre navigateur, sur votre appareil uniquement.</p></div>
+                <div class="faq-answer"><p>Non. La lecture reste immédiate et libre. Un compte visiteur est entièrement facultatif : il vous permet simplement de disposer d'un espace personnel avec un prénom facultatif et un mot de passe. Vos favoris et votre historique de lecture restent enregistrés localement dans votre navigateur, sur votre appareil.</p></div>
+              </details>
+              <details class="faq-item">
+                <summary>J'ai oublié mon mot de passe, que faire ?<span class="faq-icon" aria-hidden="true"></span></summary>
+                <div class="faq-answer"><p>Ouvrez <a href="#compte/mot-de-passe-oublie">Mot de passe oublié</a> depuis « Mon compte » : saisissez l'adresse e-mail de votre compte et vous recevrez un lien sécurisé pour choisir un nouveau mot de passe. Le lien est valable un temps limité et ne fonctionne qu'une seule fois. Cela vaut aussi pour le compte d'administration.</p></div>
               </details>
               <details class="faq-item">
                 <summary>Comment trouver une ressource pour ma classe ?<span class="faq-icon" aria-hidden="true"></span></summary>
@@ -802,7 +833,7 @@
               </details>
               <details class="faq-item">
                 <summary>Mes données sont-elles conservées ?<span class="faq-icon" aria-hidden="true"></span></summary>
-                <div class="faq-answer"><p>Seuls vos favoris, votre historique et votre préférence de thème sont enregistrés dans le stockage local de votre navigateur. Vous pouvez les effacer à tout moment depuis « Mes lectures » ou les paramètres de votre navigateur.</p></div>
+                <div class="faq-answer"><p>Vos favoris, votre historique et votre préférence de thème sont enregistrés dans le stockage local de votre navigateur. Si vous choisissez de créer un compte facultatif, votre adresse e-mail et votre prénom éventuel sont enregistrés par notre service d'authentification (Supabase) uniquement pour vous connecter et réinitialiser votre mot de passe. Vous pouvez effacer vos données locales à tout moment depuis « Mes lectures » ou les paramètres de votre navigateur.</p></div>
               </details>
             </div>
           </div>
@@ -839,6 +870,18 @@
         </div>
       </div>
     </section>
+
+    <!-- ============================== MON COMPTE (comptes visiteurs facultatifs) ============================== -->
+    <section class="page" id="page-compte" data-page="compte" hidden>
+      <div class="container account-shell">
+        <div class="account-app" id="accountApp">
+          <div class="account-card account-card--narrow account-center">
+            <span class="account-spinner" aria-hidden="true"></span>
+            <p class="account-lead">Chargement de votre espace…</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ============================== PIED DE PAGE ============================== -->
@@ -856,7 +899,7 @@
         </a>
         <p class="footer-slogan">« La réussite n'est rien d'autre que la volonté. »</p>
         <p>Des ressources scolaires utiles, classées par catégorie, niveau et matière, à portée de clic.</p>
-        <span class="footer-pill"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Accès libre · Sans inscription</span>
+        <span class="footer-pill"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg> Accès libre · Compte facultatif</span>
       </div>
 
       <nav class="footer-col" aria-label="Parcours par catégorie">
@@ -880,6 +923,7 @@
         <a href="#a-propos" data-route="a-propos">Notre mission</a>
         <a href="#a-propos" data-route="a-propos" data-anchor="faq">Questions fréquentes</a>
         <a href="#mes-lectures" data-route="mes-lectures">Mes lectures</a>
+        <a href="#compte" data-route="compte"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg> Mon compte</a>
         <a href="#admin" data-route="admin"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg> Administration</a>
         <span class="footer-note"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg> Données locales et privées</span>
       </nav>
@@ -941,9 +985,10 @@
 
   <noscript><div class="noscript-message">Veuillez activer JavaScript dans votre navigateur pour profiter de la bibliothèque.</div></noscript>
 
-  <!-- Données locales (repli hors ligne) → configuration Supabase → chargeur -->
+  <!-- Données locales (repli hors ligne) → configuration Supabase → comptes visiteurs → chargeur -->
   <script src="data/books.js"></script>
   <script src="data/supabase.js"></script>
+  <script src="assets/js/account.js"></script>
   <script src="assets/js/data-loader.js"></script>
 </body>
 </html>
