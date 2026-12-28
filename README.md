@@ -4,7 +4,7 @@
 
 **Le Rendez-vous du Savoir** est une bibliothèque scolaire numérique en français, pensée pour les élèves du **Primaire**, du **Collège** et du **Secondaire**. Chaque ressource se trouve en quelques gestes : **Catégorie → Niveau → Matière → Ressources**.
 
-Le site fonctionne entièrement dans le navigateur, sans serveur applicatif. La consultation du catalogue, la lecture en ligne et le téléchargement des PDF restent libres et gratuits, **sans compte obligatoire**. Les visiteurs qui le souhaitent peuvent créer un **compte visiteur facultatif** (adresse e-mail, prénom facultatif, mot de passe), avec **mot de passe oublié** et réinitialisation par e-mail. Toutes les fonctionnalités de lecture (lecteur PDF, favoris, historique, thème) sont conservées localement sur l'appareil du visiteur. Un espace d'administration protégé (`#admin`), adossé à Supabase Auth, permet à l'équipe de la bibliothèque d'ajouter, modifier et publier les ressources et d'héberger les PDF dans Supabase Storage.
+Le site fonctionne entièrement dans le navigateur, sans serveur applicatif. L'accès à la bibliothèque est **gratuit mais réservé aux visiteurs disposant d'un compte** : la consultation du catalogue, la lecture en ligne, le téléchargement des PDF et « Mes lectures » nécessitent un **compte visiteur** (adresse e-mail, prénom facultatif, mot de passe), avec **confirmation d'e-mail**, **mot de passe oublié** et réinitialisation par e-mail. Sans compte, toute page protégée renvoie vers `#compte/inscription` avec le message « Créez votre compte pour accéder à la bibliothèque. » ; seuls les écrans de compte (`#compte…`), la page **Accès & mentions** (`#acces`) et l'espace d'administration (`#admin`) restent consultables sans compte. Après connexion (ou confirmation de l'e-mail), le visiteur retrouve automatiquement la page demandée. Toutes les fonctionnalités de lecture (lecteur PDF, favoris, historique, thème) sont conservées localement sur l'appareil du visiteur. Un espace d'administration protégé (`#admin`), adossé à Supabase Auth, permet à l'équipe de la bibliothèque d'ajouter, modifier et publier les ressources et d'héberger les PDF dans Supabase Storage.
 
 ---
 
@@ -18,7 +18,7 @@ Le site fonctionne entièrement dans le navigateur, sans serveur applicatif. La 
 - **Fiche détaillée** de chaque ressource : catégorie, niveau, matière, type, résumé, métadonnées, aperçu réel de la première page, actions (lire, télécharger, enregistrer, partager) et suggestions « À découvrir également ».
 - **Lecteur PDF intégré** : lecture en ligne dans une interface plein écran (plein écran, nouvel onglet et téléchargement), sans quitter le site. Sur les navigateurs Android, qui n'affichent pas les PDF dans une page, le lecteur propose d'ouvrir la ressource dans un nouvel onglet ou de la télécharger.
 - **Mes lectures** : favoris et historique de lecture conservés dans le navigateur (`localStorage`), statistiques personnelles, reprise d'une lecture en un clic.
-- **Compte visiteur facultatif (`#compte`)** : inscription par e-mail avec confirmation, connexion, déconnexion, prénom modifiable, changement de mot de passe et **mot de passe oublié** avec lien de réinitialisation sécurisé. La session visiteur est distincte de celle de l'administration. Voir « Comptes visiteurs ».
+- **Compte visiteur obligatoire (`#compte`)** : l'accès à la bibliothèque (accueil, catalogue, fiches, lecture, téléchargement, mes lectures, à propos) exige un compte gratuit et actif. Inscription par e-mail avec confirmation, connexion, déconnexion, prénom modifiable, changement de mot de passe et **mot de passe oublié** avec lien de réinitialisation sécurisé. Sans compte, toute page protégée redirige vers l'inscription avec un message dédié et revient à la page demandée après connexion. Seules les pages `#compte`, `#acces` et `#admin` restent publiques. La session visiteur est distincte de celle de l'administration. Voir « Comptes visiteurs ».
 - **Confort** : thème clair / sombre mémorisé, interface responsive (Android, iPhone, tablettes, ordinateurs), navigation au clavier, lien profond vers une ressource (`?livre=<id>`).
 - **Base Supabase (option)** : le catalogue et la taxonomie peuvent être lus depuis une base Supabase (clé publique publishable/anon + RLS), avec repli local automatique si la base est vide ou injoignable. Voir « Base de données Supabase ».
 - **Espace d'administration protégé (`#admin`)** : connexion par e-mail et mot de passe via **Supabase Auth**, réservée aux comptes autorisés (RLS d'écriture), pour créer, modifier, mettre en avant, dépublier (brouillon) ou supprimer des ressources et téléverser PDF et aperçus dans **Supabase Storage**. Voir « Espace d'administration ».
@@ -62,8 +62,8 @@ Le site peut lire tout son contenu — catégories, niveaux, matières, types de
 
 1. `data/books.js` charge le catalogue local (secours hors ligne).
 2. `data/supabase.js` fournit l'URL et la clé publique du projet, si elles sont renseignées.
-3. `assets/js/account.js` prépare l'espace « Mon compte » (`#compte`) et capture les éventuels paramètres d'un lien e-mail (confirmation ou réinitialisation du mot de passe) avant le démarrage du routeur.
-4. `assets/js/data-loader.js` interroge l'API REST auto-générée de Supabase (tables `categories`, `subjects`, `resource_types`, `subject_groups`, `subject_group_items`, `levels`, `resources`), remplace les données locales par celles de la base, puis lance l'application (`assets/js/app.js`).
+3. `assets/js/account.js` capture les éventuels paramètres d'un lien e-mail (confirmation ou réinitialisation du mot de passe), prépare l'espace « Mon compte » (`#compte`) et applique la **garde d'accès** : sans session visiteur, une page protégée demandée est immédiatement redirigée vers `#compte/inscription`, avant même le démarrage du routeur, pour qu'aucun contenu protégé n'apparaisse.
+4. `assets/js/data-loader.js` interroge l'API REST auto-générée de Supabase (tables `categories`, `subjects`, `resource_types`, `subject_groups`, `subject_group_items`, `levels`, `resources`), remplace les données locales par celles de la base, puis lance l'application (`assets/js/app.js`), qui applique la même garde à chaque navigation et action protégée.
 5. En cas de problème (base non initialisée, erreur réseau, délai dépassé), le site utilise automatiquement le catalogue local et l'explique dans la console du navigateur (avertissement `[RVS]`).
 
 Pour vérifier la source active : dans la console du navigateur (F12), tapez `RVS_DATA_SOURCE` → `"supabase"` ou `"local"`.
@@ -201,9 +201,18 @@ L'espace d'administration est une page du site (lien **Administration** dans le 
 
 ---
 
-## 👤 Comptes visiteurs facultatifs (`#compte`)
+## 👤 Comptes visiteurs (`#compte`)
 
-Les comptes visiteurs sont **entièrement facultatifs** : le catalogue, la lecture des PDF, les favoris et l'historique restent accessibles **sans compte**. Un visiteur qui le souhaite peut créer un compte pour retrouver plus facilement son espace personnel ; il n'y est jamais obligé. La session visiteur est **distincte** de la session d'administration (`rvs:admin-session`) et ne donne **aucun droit d'écriture** sur les tables ni sur Storage : l'espace `#admin` reste réservé aux e-mails listés dans `public.admins`.
+Le compte visiteur est **obligatoire** pour utiliser la bibliothèque : accueil, catalogue, fiches, lecture en ligne, téléchargement, « Mes lectures » et « À propos » exigent une session visiteur active. Seuls les écrans de compte (`#compte…`), la page **Accès & mentions** (`#acces`) et l'espace d'administration (`#admin`) sont accessibles sans compte. La session visiteur est **distincte** de la session d'administration (`rvs:admin-session`) et ne donne **aucun droit d'écriture** sur les tables ni sur Storage : l'espace `#admin` reste réservé aux e-mails listés dans `public.admins`.
+
+### Garde d'accès
+
+- **Routes protégées** : `#accueil`, `#catalogue`, `#categorie/…`, `#niveau/…`, `#matiere/…`, `#mes-lectures` et `#a-propos` (ainsi que la racine sans hash et les hash inconnus, ramenés à l'accueil).
+- **Sans compte** : toute route protégée redirige vers `#compte/inscription` (sans entrée d'historique) et affiche le message « Créez votre compte pour accéder à la bibliothèque. ». Le formulaire d'inscription apparaît directement, avec un lien vers la connexion pour les visiteurs déjà inscrits.
+- **Retour à la page demandée** : la destination est mémorisée (`rvs:account-next`), débarrassée de tout paramètre d'authentification, puis rétablie automatiquement après connexion, après clic sur le lien de confirmation d'e-mail ou après réinitialisation du mot de passe. Les liens profonds `?livre=<id>` sont conservés : après connexion, le catalogue s'ouvre avec la fiche du livre demandée.
+- **Contrôle à l'exécution** : la garde s'applique aussi aux actions protégées (ouverture d'une fiche, du lecteur, ajout aux favoris), aux liens du menu et du pied de page, ainsi qu'à la navigation entre onglets. À la déconnexion, à l'expiration de la session ou si le renouvellement est refusé, la page en cours est refermée et l'écran d'inscription reprend la main avec la destination mémorisée.
+- **Garde synchrone** : `account.js` applique la redirection avant le chargement du routeur (`data-loader.js`), de sorte qu'aucune page protégée n'est visible sans session, même si le chargement est ralenti ou bloqué.
+- **Mode hors ligne** : si Supabase n'est pas configuré ou est injoignable, les comptes sont indisponibles et l'accès à la bibliothèque est suspendu (écran « Comptes indisponibles pour le moment ») ; la page `#acces` reste consultable.
 
 ### Adresses
 
@@ -214,31 +223,33 @@ Les comptes visiteurs sont **entièrement facultatifs** : le catalogue, la lectu
 | Créer un compte | `index.html#compte/inscription` |
 | Mot de passe oublié | `index.html#compte/mot-de-passe-oublie` |
 | Nouveau mot de passe (depuis un lien reçu par e-mail) | `index.html#compte/nouveau-mot-de-passe` |
+| Accès & mentions (publique) | `index.html#acces` |
+| Administration (connexion publique, écriture réservée à l'équipe) | `index.html#admin` |
 
-Une sous-route inconnue (ou `#compte/inscription` / `#compte/connexion` quand on est déjà connecté) est ramenée vers `#compte`. L'accès se fait par le bouton **Mon compte** de l'en-tête, le menu mobile ou le pied de page. Le lien **Mot de passe oublié ?** de la connexion administrateur renvoie vers le même formulaire.
+Une sous-route inconnue (ou `#compte/inscription` / `#compte/connexion` quand on est déjà connecté) est ramenée vers `#compte`. L'accès se fait par le bouton **Mon compte** de l'en-tête, le menu mobile ou le pied de page. Le lien **Mot de passe oublié ?** de la connexion administrateur renvoie vers le même formulaire. La page `#acces` (lien **Accès & mentions** dans le pied de page) présente les conditions d'accès, la protection des données et les mentions légales sans exiger de compte.
 
 ### Ce que l'on peut faire
 
-- **Créer un compte** : adresse e-mail, prénom facultatif (2 à 40 caractères) et mot de passe (8 caractères minimum, avec confirmation et bouton œil). Si la confirmation d'e-mail est activée dans Supabase, un message invite à ouvrir le lien reçu, avec un bouton pour renvoyer l'e-mail de confirmation.
-- **Confirmer son adresse** : le lien du message connecte automatiquement le visiteur et affiche son profil.
-- **Se connecter / se déconnecter** : la session est mémorisée dans le navigateur, rafraîchie avant expiration et synchronisée entre les onglets ouverts (connexion ou déconnexion répercutée immédiatement).
+- **Créer un compte** : adresse e-mail, prénom facultatif (2 à 40 caractères) et mot de passe (8 caractères minimum, avec confirmation et bouton œil). La confirmation d'e-mail est conservée : le compte devient actif après le clic sur le lien reçu. En attendant, un message invite à ouvrir ce lien, avec un bouton pour renvoyer l'e-mail de confirmation ; la page demandée avant l'inscription reste mémorisée.
+- **Confirmer son adresse** : le lien du message connecte automatiquement le visiteur et le ramène à la page demandée (ou affiche son profil s'il n'y avait pas de destination), avec un message de confirmation.
+- **Se connecter / se déconnecter** : la session est mémorisée dans le navigateur, rafraîchie avant expiration et synchronisée entre les onglets ouverts (connexion ou déconnexion répercutée immédiatement : un onglet sur une page protégée est ramené à l'inscription si un autre onglet se déconnecte).
 - **Gérer son profil** : prénom modifiable ou effaçable, statistiques de lecture, changement de mot de passe (mot de passe actuel + nouveau + confirmation), déconnexion.
-- **Mot de passe oublié** : saisie de l'adresse e-mail, envoi d'un lien de réinitialisation, puis choix d'un nouveau mot de passe sur `#compte/nouveau-mot-de-passe`. Le lien est à usage unique et expire au bout d'un délai défini par Supabase ; un lien expiré propose d'en redemander un.
-- **Messages clairs** : erreurs de champs sous chaque champ (focus automatique), messages de succès en bandeau et notifications, pannes réseau signalées sans perdre la saisie, mode hors ligne si Supabase n'est pas configuré (« Comptes indisponibles pour le moment ») — le catalogue restant accessible.
+- **Mot de passe oublié** : saisie de l'adresse e-mail, envoi d'un lien de réinitialisation, puis choix d'un nouveau mot de passe sur `#compte/nouveau-mot-de-passe`. Le lien est à usage unique et expire au bout d'un délai défini par Supabase ; un lien expiré propose d'en redemander un. Une fois le mot de passe enregistré, le visiteur retrouve la page qu'il demandait avant la réinitialisation.
+- **Messages clairs** : erreurs de champs sous chaque champ (focus automatique), messages de succès en bandeau et notifications, pannes réseau signalées sans perdre la saisie, mode hors ligne si Supabase n'est pas configuré (« Comptes indisponibles pour le moment ») : l'accès à la bibliothèque est alors suspendu, car la session ne peut pas être vérifiée.
 
 ### Configuration Supabase nécessaire
 
-1. **Authentication → Providers → Email** : activez le fournisseur **Email** et vérifiez que **Confirm email** est activé (dans un projet neuf, Supabase n'accepte pas la première connexion avant confirmation si cette option est active ; sinon, décochez-la pour un test). Le site gère les deux cas.
-2. **Authentication → URL Configuration** : renseignez **Site URL** avec l'adresse publiée (`https://gueye8189549-lab.github.io/bibliotheque-numerique/`) et ajoutez dans **Redirect URLs** les adresses autorisées, par exemple `https://gueye8189549-lab.github.io/bibliotheque-numerique/**` et, pour les essais locaux, `http://localhost:8000/**`. Sans cela, les liens de confirmation et de réinitialisation renvoyés par e-mail peuvent pointer vers une mauvaise adresse.
+1. **Authentication → Providers → Email** : activez le fournisseur **Email** et vérifiez que **Confirm email** est activé (dans un projet neuf, Supabase n'accepte pas la première connexion avant confirmation si cette option est active ; sinon, décochez-la pour un test). Le site gère les deux cas ; avec la confirmation activée, l'inscription affiche « Vérifiez votre boîte mail » tant que le lien n'a pas été ouvert.
+2. **Authentication → URL Configuration** : renseignez **Site URL** avec l'adresse publiée (`https://gueye8189549-lab.github.io/bibliotheque-numerique/`) et ajoutez dans **Redirect URLs** les adresses autorisées, par exemple `https://gueye8189549-lab.github.io/bibliotheque-numerique/**` et, pour les essais locaux, `http://localhost:8000/**` (ou `http://127.0.0.1:8000/**`). Sans cela, les liens de confirmation et de réinitialisation renvoyés par e-mail peuvent pointer vers une mauvaise adresse ; le module restaure ensuite la page demandée (`rvs:account-next`).
 3. **E-mails** : l'envoi utilise le service d'e-mails intégré de Supabase (quota horaire limité) ou votre **SMTP personnalisé** (Authentication → SMTP Settings). Les modèles d'e-mails se personnalisent dans **Authentication → Email Templates** (templates *Confirm signup* et *Reset password*).
 4. **Comptes** : les inscriptions créées depuis le site apparaissent dans **Authentication → Users**. Les supprimer ou les modifier se fait dans le tableau de bord Supabase. Aucune table supplémentaire n'est nécessaire, et aucun compte visiteur n'a accès à l'administration.
 
-> 🔒 **Sécurité** : le site n'utilise que l'**URL du projet** et la **clé publique** de `data/supabase.js` (`sb_publishable_…` ou ancienne clé anon). Les appels anonymes (inscription, connexion, mot de passe oublié, renvoi de confirmation, vérification) n'envoient que l'en-tête `apikey` ; les appels authentifiés (profil, mot de passe, déconnexion) envoient `Authorization: Bearer <access_token>` et jamais la clé publique. Une clé secrète (`sb_secret_…` / `service_role`) est refusée et le module passe en mode hors ligne sans l'envoyer sur le réseau. Les jetons de session sont stockés uniquement dans le `localStorage` du visiteur (`rvs:user-session`) ; le paramètre PKCE éventuel (`rvs:account-pkce`) est effacé après usage. Les paramètres présents dans l'URL (jetons, `code`, `token_hash`, erreurs) sont capturés au chargement puis **retirés de la barre d'adresse** (`history.replaceState`).
+> 🔒 **Sécurité** : le site n'utilise que l'**URL du projet** et la **clé publique** de `data/supabase.js` (`sb_publishable_…` ou ancienne clé anon). Les appels anonymes (inscription, connexion, mot de passe oublié, renvoi de confirmation, vérification) n'envoient que l'en-tête `apikey` ; les appels authentifiés (profil, mot de passe, déconnexion) envoient `Authorization: Bearer <access_token>` et jamais la clé publique. Une clé secrète (`sb_secret_…` / `service_role`) est refusée et le module passe en mode hors ligne sans l'envoyer sur le réseau. Les jetons de session sont stockés uniquement dans le `localStorage` du visiteur (`rvs:user-session`) ; le paramètre PKCE éventuel (`rvs:account-pkce`) est effacé après usage. Les paramètres présents dans l'URL (jetons, `code`, `token_hash`, erreurs) sont capturés au chargement puis **retirés de la barre d'adresse** (`history.replaceState`). La destination mémorisée (`rvs:account-next`) est validée : elle n'accepte qu'une route interne protégée (jamais `#admin`, `#compte`, `#acces` ni une adresse externe), retire les paramètres d'authentification et est supprimée dès qu'elle est consommée.
 
 ### Flux des liens reçus par e-mail
 
-- **Lien usuel (flux implicite)** : Supabase redirige vers l'adresse configurée avec les jetons dans le fragment (`#access_token=…&refresh_token=…&type=recovery` ou `type=signup`). Le module les adopte, vérifie l'utilisateur (`GET /auth/v1/user`) puis nettoie l'URL vers `#compte` ou `#compte/nouveau-mot-de-passe`.
-- **`?token_hash=…&type=…`** : vérifié auprès de `POST /auth/v1/verify` avant d'ouvrir la session.
+- **Lien usuel (flux implicite)** : Supabase redirige vers l'adresse configurée avec les jetons dans le fragment (`#access_token=…&refresh_token=…&type=recovery` ou `type=signup`). Le module les adopte, vérifie l'utilisateur (`GET /auth/v1/user`) puis nettoie l'URL vers la page demandée (`rvs:account-next`), `#compte` ou `#compte/nouveau-mot-de-passe`.
+- **`?token_hash=…&type=…`** : vérifié auprès de `POST /auth/v1/verify` avant d'ouvrir la session ; pour `type=signup`, le visiteur est ensuite ramené à la page demandée avec le message « Votre adresse e-mail est confirmée. Vous êtes connecté(e). » ; pour `type=recovery`, la vue « Nouveau mot de passe » s'ouvre.
 - **`?code=…` (PKCE)** : échangé via `POST /auth/v1/token?grant_type=pkce` avec le vérificateur conservé dans `rvs:account-pkce` du navigateur qui a fait la demande ; sans ce vérificateur, un message explique que le lien doit être ouvert dans le même navigateur.
 - **Lien expiré ou en erreur** : écrans dédiés « Réinitialisation du mot de passe » (lien expiré) ou « Lien invalide ou expiré », avec liens pour demander un nouveau lien ou revenir à la connexion.
 
@@ -246,13 +257,29 @@ Une sous-route inconnue (ou `#compte/inscription` / `#compte/connexion` quand on
 
 | Fichier | Rôle |
 | --- | --- |
-| `assets/js/account.js` | Module complet des comptes visiteurs : configuration, client REST Supabase Auth, session et rafraîchissement, synchronisation inter-onglets, capture des liens e-mail, vues et formulaires, validation et messages. Chargé dans `index.html` après `data/supabase.js` et avant `data-loader.js`. |
-| `assets/css/styles.css` | Styles `.account-*`, bouton **Mon compte** de l'en-tête, badge du menu mobile, thème sombre, responsive et `prefers-reduced-motion`. |
-| `index.html` | Section `#page-compte` (`data-page="compte"`), bouton `#accountNavBtn`, lien du menu mobile, lien du pied de page, icônes SVG (`user`, `mail`, `lock`, `eye`, `eye-off`) et chargement d'`account.js`. |
-| `assets/js/app.js` | Route `compte` dans `ROUTES`, titres d'onglet et état actif de la navigation. |
+| `assets/js/account.js` | Module complet des comptes visiteurs obligatoires : configuration, client REST Supabase Auth, session et rafraîchissement, synchronisation inter-onglets, capture des liens e-mail, **garde d'accès** (redirection vers l'inscription, destination mémorisée), vues et formulaires, validation et messages. Chargé dans `index.html` après `data/supabase.js` et avant `data-loader.js`. |
+| `assets/css/styles.css` | Styles `.account-*`, message de verrouillage (`#accountGateNotice`), page `#page-acces`, bouton **Mon compte** de l'en-tête, badge du menu mobile, thème sombre, responsive et `prefers-reduced-motion`. |
+| `index.html` | Sections `#page-compte` (`data-page="compte"`) et `#page-acces` (`data-page="acces"`), bouton `#accountNavBtn`, lien du menu mobile, liens du pied de page, icônes SVG (`user`, `mail`, `lock`, `eye`, `eye-off`) et chargement d'`account.js`. |
+| `assets/js/app.js` | Route `compte` et route `acces` dans `ROUTES`, garde d'accès (`PUBLIC_ROUTES`, `gateRoute`, `accessTargetFromLocation`, `onAuthChange` sur `rvs:auth`), titres d'onglet, état actif de la navigation et API `RVSApp`. |
 | `assets/js/admin.js` | Lien **Mot de passe oublié ?** dans la connexion administrateur. |
 
-Clés de stockage locales : `rvs:user-session` (session visiteur : jetons, expiration, profil), `rvs:account-pkce` (vérificateur PKCE temporaire), `lumen:favorites`, `lumen:history`, `lumen:theme` (inchangées).
+### API, événements et stockage
+
+- `window.RVSAccount` : `isAuthenticated()`, `hasSession()`, `requireAccess(raw)`, `rememberTarget(raw)`, `consumeTarget()`, `readTarget()`, `refreshSession()`, `signOut()`, `getSession()`.
+- `window.RVSApp` : `version`, `routes`, `isAuthenticated()`, `openAfterAuth(target)` (rouvre la page demandée après connexion si la session est active et si la cible est une route protégée valide).
+- Événement `rvs:auth` (émis sur `document`) : `detail.authenticated` indique l'état de la session après chaque connexion, déconnexion, expiration ou synchronisation entre onglets ; le routeur s'en sert pour refermer une page protégée devenue inaccessible.
+- Clés de stockage locales : `rvs:user-session` (session visiteur : jetons, expiration, profil), `rvs:account-next` (destination protégée à rouvrir après connexion, supprimée après usage), `rvs:account-pkce` (vérificateur PKCE temporaire), `lumen:favorites`, `lumen:history`, `lumen:theme` (inchangées). La session administrateur reste dans `rvs:admin-session`.
+
+### Vérifications rapides
+
+Après une modification du module de compte, contrôlez dans une fenêtre de navigation privée :
+
+1. `index.html` sans session → redirection vers `#compte/inscription`, formulaire d'inscription et message « Créez votre compte pour accéder à la bibliothèque. ».
+2. `index.html#acces` et `index.html#admin` → accessibles sans compte, sans message de verrouillage ; un lien protégé depuis `#acces` déclenche bien la garde.
+3. Création de compte → e-mail de confirmation → clic sur le lien → arrivée sur la page demandée (par exemple `index.html#catalogue` ou une fiche `?livre=…`), avec le message de confirmation.
+4. Déconnexion dans un onglet alors qu'un autre onglet affiche une page protégée → l'autre onglet revient à l'inscription en mémorisant sa page.
+5. Session expirée ou supprimée → renouvellement silencieux si possible, sinon retour à l'inscription avec la page demandée mémorisée.
+6. Mise en page : `#compte/inscription` (verrouillée), `#page-acces` et le message de verrouillage restent lisibles sans débordement en 360 px, 390 px et 1440 px, en thème clair comme en thème sombre.
 
 ---
 
@@ -320,22 +347,23 @@ Chaque niveau pointe vers un **groupe de matières** (liste ordonnée et sans do
 
 ### Les adresses (routes)
 
-Le site est une page unique à routage par ancre (`#…`), ce qui permet de partager ou de mettre en favori n'importe quel niveau du parcours :
+Le site est une page unique à routage par ancre (`#…`), ce qui permet de partager ou de mettre en favori n'importe quel niveau du parcours. **Toutes les vues de la bibliothèque exigent un compte visiteur**, sauf les écrans de compte, la page **Accès & mentions** et l'espace d'administration :
 
-| Vue | Adresse |
-| --- | --- |
-| Accueil | `index.html#accueil` |
-| Catalogue | `index.html#catalogue` |
-| Mes lectures | `index.html#mes-lectures` |
-| À propos | `index.html#a-propos` |
-| Catégorie | `index.html#categorie/primaire` · `#categorie/college` · `#categorie/secondaire` |
-| Niveau | `index.html#niveau/college/sixieme` |
-| Matière | `index.html#matiere/secondaire/terminale/mathematiques` |
-| Fiche d'une ressource | `index.html?livre=<id>#catalogue` (ou simplement `?livre=<id>`) |
-| Mon compte (visiteur, facultatif) | `index.html#compte` · `#compte/connexion` · `#compte/inscription` · `#compte/mot-de-passe-oublie` · `#compte/nouveau-mot-de-passe` |
-| Administration | `index.html#admin` |
+| Vue | Adresse | Accès sans compte |
+| --- | --- | --- |
+| Accueil | `index.html#accueil` | redirigé vers `#compte/inscription` |
+| Catalogue | `index.html#catalogue` | redirigé vers `#compte/inscription` |
+| Mes lectures | `index.html#mes-lectures` | redirigé vers `#compte/inscription` |
+| À propos | `index.html#a-propos` | redirigé vers `#compte/inscription` |
+| Catégorie | `index.html#categorie/primaire` · `#categorie/college` · `#categorie/secondaire` | redirigé vers `#compte/inscription` |
+| Niveau | `index.html#niveau/college/sixieme` | redirigé vers `#compte/inscription` |
+| Matière | `index.html#matiere/secondaire/terminale/mathematiques` | redirigé vers `#compte/inscription` |
+| Fiche d'une ressource | `index.html?livre=<id>#catalogue` (ou simplement `?livre=<id>`) | redirigé vers `#compte/inscription` ; fiche rouverte après connexion |
+| Mon compte (visiteur, obligatoire pour la bibliothèque) | `index.html#compte` · `#compte/connexion` · `#compte/inscription` · `#compte/mot-de-passe-oublie` · `#compte/nouveau-mot-de-passe` | public |
+| Accès & mentions | `index.html#acces` | public |
+| Administration | `index.html#admin` | public pour la connexion (écriture réservée à l'équipe) |
 
-Les adresses invalides sont automatiquement ramenées vers la page la plus proche (par exemple une matière hors programme renvoie vers la page du niveau). Pour partager un lien profond vers une ressource à partir d'un fichier local, utilisez `index.html?livre=<id>`. L'espace `#admin` n'est pas référencé dans le menu principal : on y accède par le lien **Administration** du pied de page ou par l'adresse directe. Le compte visiteur, lui, est accessible par le bouton **Mon compte** de l'en-tête, le menu mobile et le pied de page.
+Les adresses invalides sont automatiquement ramenées vers la page la plus proche (par exemple une matière hors programme renvoie vers la page du niveau). Pour partager un lien profond vers une ressource à partir d'un fichier local, utilisez `index.html?livre=<id>` : un visiteur sans compte est d'abord invité à s'inscrire, puis la fiche demandée s'ouvre après connexion ou confirmation de son e-mail. L'espace `#admin` n'est pas référencé dans le menu principal : on y accède par le lien **Administration** du pied de page ou par l'adresse directe. Le compte visiteur est accessible par le bouton **Mon compte** de l'en-tête, le menu mobile et le pied de page ; la page **Accès & mentions** (`#acces`) est liée dans le pied de page et reste consultable librement.
 
 ---
 
@@ -371,7 +399,7 @@ Chaque ressource possède une couverture SVG originale, générée par le site �
 
 ```text
 bibliotheque-numerique/
-├── index.html                  # Page unique (accueil, catégorie, niveau, matière, catalogue, mes lectures, à propos, #compte, #admin)
+├── index.html                  # Page unique (accueil, catégorie, niveau, matière, catalogue, mes lectures, à propos, #compte, #acces, #admin)
 ├── demarrer.bat                # Lancement du serveur local sous Windows
 ├── .nojekyll                   # Pour GitHub Pages : servir les fichiers tels quels
 ├── .github/
@@ -394,15 +422,15 @@ bibliotheque-numerique/
 └── assets/
     ├── css/
     │   ├── fonts.css           # Déclarations @font-face locales
-    │   └── styles.css          # Thème complet (clair/sombre, responsive, tiroir de filtres, administration)
+    │   └── styles.css          # Thème complet (clair/sombre, responsive, tiroir de filtres, comptes, accès, administration)
     ├── fonts/                  # Polices Newsreader & Karla (fichiers WOFF2 locaux)
     ├── img/
     │   ├── favicon.svg         # Favicon de secours aux couleurs du site
     │   └── previews/           # Aperçus JPG de la première page de chaque ressource
     └── js/
-        ├── account.js          # Comptes visiteurs facultatifs (#compte) : Supabase Auth, session, liens e-mail (chargé avant data-loader.js)
+        ├── account.js          # Comptes visiteurs obligatoires (#compte) : Supabase Auth, session, liens e-mail, garde d'accès (chargé avant data-loader.js)
         ├── data-loader.js      # Lit Supabase (si configuré) puis lance app.js et admin.js — repli local automatique
-        ├── app.js              # Toute la logique publique (routage, couvertures, catalogue, lecteur, favoris…)
+        ├── app.js              # Toute la logique publique (routage, garde d'accès, couvertures, catalogue, lecteur, favoris…)
         └── admin.js            # Espace d'administration (#admin) : connexion, CRUD, téléversements, migration Storage
 ```
 
@@ -518,7 +546,7 @@ Les compteurs, filtres du catalogue, cartes de l'accueil et pages de niveau se m
 
 ## 🔐 Données, vie privée et droits
 
-- **Vie privée** : la consultation du catalogue, la lecture et le téléchargement des PDF restent anonymes et **sans compte**. Les favoris, l'historique de lecture et le thème sont stockés uniquement dans le navigateur de chaque visiteur, sous les clés conservées depuis la première version du site (`lumen:favorites`, `lumen:history`, `lumen:theme`), afin que les données des visiteurs existants ne soient pas perdues. Effacer les données du site remet ces éléments à zéro. Lorsque Supabase est configuré, le site y effectue des lectures anonymes du catalogue (clé publique publishable/anon, RLS en lecture seule pour les visiteurs). Seuls les visiteurs qui créent **volontairement** un compte facultatif envoient leur adresse e-mail, leur prénom éventuel et leur mot de passe à Supabase Auth (le mot de passe n'est jamais écrit dans les fichiers du site) ; leur jeton de session est conservé dans le `localStorage` de leur navigateur (`rvs:user-session`) et supprimé à la déconnexion ou à l'expiration. De même, l'administrateur qui se connecte volontairement sur `#admin` utilise Supabase Auth et sa session `rvs:admin-session`. Aucun mot de passe, aucune clé secrète et aucun jeton n'est écrit dans les fichiers du site ; les comptes visiteurs ne donnent aucun droit d'écriture sur les contenus.
+- **Vie privée** : l'accès à la bibliothèque exige un compte visiteur gratuit et une session active ; sans session, aucune page protégée n'est affichée (redirection vers l'inscription). Les favoris, l'historique de lecture et le thème sont stockés uniquement dans le navigateur de chaque visiteur, sous les clés conservées depuis la première version du site (`lumen:favorites`, `lumen:history`, `lumen:theme`), afin que les données des visiteurs existants ne soient pas perdues. Effacer les données du site remet ces éléments à zéro. Lorsque Supabase est configuré, le site y lit le catalogue avec la clé publique publishable/anon (RLS en lecture seule pour les visiteurs). Les visiteurs qui créent un compte envoient leur adresse e-mail, leur prénom éventuel et leur mot de passe à Supabase Auth (le mot de passe n'est jamais écrit dans les fichiers du site) ; leur jeton de session est conservé dans le `localStorage` de leur navigateur (`rvs:user-session`) et supprimé à la déconnexion ou à l'expiration. La destination mémorisée (`rvs:account-next`) ne contient qu'une route interne protégée, sans paramètre d'authentification, et est supprimée après usage. De même, l'administrateur qui se connecte volontairement sur `#admin` utilise Supabase Auth et sa session `rvs:admin-session`. Aucun mot de passe, aucune clé secrète et aucun jeton n'est écrit dans les fichiers du site ; les comptes visiteurs ne donnent aucun droit d'écriture sur les contenus.
 - **Droits des documents** : les PDF proviennent de la bibliothèque personnelle de l'utilisateur et restent la propriété de leurs auteurs et éditeurs respectifs. Avant toute publication en ligne, vérifiez que vous disposez du droit de diffuser chaque document ; pour un usage privé ou pédagogique, indiquez clairement les sources et les auteurs.
 - **Partage** : le bouton « Partager » copie un lien profond de la forme `…/?livre=<id>#catalogue` qui ouvre directement la fiche de la ressource.
 
@@ -540,8 +568,10 @@ Les compteurs, filtres du catalogue, cartes de l'accueil et pages de niveau se m
 | Erreur 403 / « row-level security policy » lors d'un enregistrement ou d'un téléversement | L'e-mail du compte connecté n'est pas dans `public.admins`, ou `supabase/admin.sql` n'a pas été exécuté / a été écrasé par une ré-exécution de `setup.sql` / `schema.sql` : relancez `supabase/admin.sql`. |
 | La migration Storage échoue avec « lecture impossible — ouvrez le site via http:// » | La migration lit les fichiers locaux par requête HTTP et ne fonctionne pas en `file://`. Ouvrez le site via `demarrer.bat` (`http://localhost:8000`) ou depuis GitHub Pages, puis relancez **Héberger les fichiers**. |
 | Un PDF ou un aperçu hébergé dans Storage renvoie 404 / accès refusé | Vérifiez que le bucket `books` existe et est **public** (Storage → `books`), et que l'URL enregistrée dans la ressource commence par `https://<projet>.supabase.co/storage/v1/object/public/books/…`. Le script `admin.sql` crée ce bucket automatiquement. |
-| `#compte` affiche « Comptes indisponibles pour le moment » | Le module de compte n'a pas trouvé d'URL et de clé publique valides dans `data/supabase.js` (fichier absent, champs vides, clé secrète refusée) ou le site est hors ligne. Renseignez l'URL du projet et la clé **publishable** (ou **anon**), puis rechargez : le catalogue reste accessible même sans compte. |
-| Les liens de confirmation ou de réinitialisation reçus par e-mail pointent vers `localhost` ou une mauvaise adresse | Dans Supabase : **Authentication → URL Configuration** → **Site URL** = adresse publiée (`https://gueye8189549-lab.github.io/bibliotheque-numerique/`) et ajoutez l'adresse (ou `…/**`) dans **Redirect URLs**. Voir « Comptes visiteurs facultatifs ». |
+| Toute page de la bibliothèque renvoie vers « Créez votre compte pour accéder à la bibliothèque » | Aucune session visiteur active (ou session expirée / renouvellement refusé / déconnexion dans un autre onglet) : créez un compte ou connectez-vous. La page demandée est conservée dans `rvs:account-next` et rétablie après connexion. Vérifiez aussi que le navigateur autorise le stockage local (navigation privée). |
+| `#compte` (ou la garde d'accès) affiche « Comptes indisponibles pour le moment » | Le module de compte n'a pas trouvé d'URL et de clé publique valides dans `data/supabase.js` (fichier absent, champs vides, clé secrète refusée) ou le site est hors ligne. Renseignez l'URL du projet et la clé **publishable** (ou **anon**), puis rechargez : les écrans de compte redeviennent disponibles. Tant que ce n'est pas fait, l'accès à la bibliothèque est suspendu (le message l'indique) ; la page `#acces` reste consultable. |
+| Les liens de confirmation ou de réinitialisation reçus par e-mail pointent vers `localhost` ou une mauvaise adresse | Dans Supabase : **Authentication → URL Configuration** → **Site URL** = adresse publiée (`https://gueye8189549-lab.github.io/bibliotheque-numerique/`) et ajoutez l'adresse (ou `…/**`) dans **Redirect URLs**. Voir « Comptes visiteurs ». |
+| Après connexion, la fiche `?livre=…` ne s'ouvre pas ou l'adresse revient sur `#compte` | La destination n'est rétablie que si elle correspond à une route protégée interne (`rvs:account-next`) : une adresse externe, `#admin`, `#acces` ou `#compte` est volontairement ignorée et la connexion mène au profil. Pour un lien profond, utilisez la forme `?livre=<id>` ou `?livre=<id>#catalogue` telle que fournie par le bouton « Partager ». |
 | Aucun e-mail de confirmation ou de réinitialisation n'arrive | Vérifiez les courriers indésirables, puis le quota d'e-mails du service intégré Supabase (**Authentication → Rate Limits** / **SMTP Settings**). L'écran d'inscription permet de **renvoyer l'e-mail de confirmation** ; pour un usage suivi, configurez un **SMTP personnalisé**. |
 | Le lien de réinitialisation affiche « Lien invalide ou expiré » ou « Réinitialisation du mot de passe » (expiré) | Un lien e-mail ne sert qu'une fois et expire (durée réglable dans **Authentication → Providers → Email** / **Sessions**). Utilisez « Demander un nouveau lien » depuis `#compte/mot-de-passe-oublie`. Pour un lien `?code=…` (PKCE), ouvrez-le dans le même navigateur que celui où la demande a été faite. |
 | Connexion visiteur refusée alors que le mot de passe est correct | Le compte n'est probablement pas confirmé : ouvrez l'e-mail de confirmation (ou renvoyez-le depuis l'écran d'inscription / la connexion), ou vérifiez **Authentication → Users** dans Supabase. Un compte créé dans le tableau de bord n'a pas de mot de passe utilisable par le visiteur tant que celui-ci ne l'a pas défini via « Mot de passe oublié ? ». |

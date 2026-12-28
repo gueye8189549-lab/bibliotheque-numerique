@@ -3094,6 +3094,36 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .aside-card p { font-size: 0.9rem; line-height: 1.68; color: var(--muted); }
 .aside-card .text-link { margin-top: 4px; }
 
+/* Page publique « Accès & mentions » */
+.access-content { gap: 58px; }
+.access-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+  padding: 30px 32px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--blue-soft-2);
+  background: linear-gradient(135deg, var(--blue-soft) 0%, var(--surface) 100%);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .access-cta { border-color: var(--line-strong); }
+.access-cta-copy { flex: 1 1 420px; min-width: 0; }
+.access-cta h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.access-cta-copy p:not(.eyebrow) { margin: 0; max-width: 62ch; font-size: 0.94rem; line-height: 1.68; color: var(--text); }
+.access-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.access-actions .btn { justify-content: center; }
+.access-mentions .faq-answer a,
+.value-card p a { color: var(--link); font-weight: 700; }
+.access-mentions .faq-answer a:hover,
+.value-card p a:hover { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 760px) {
+  .access-cta { padding: 24px 20px; gap: 20px; }
+  .access-actions { width: 100%; flex-direction: column; align-items: stretch; }
+  .access-actions .btn { width: 100%; }
+}
+
 /* --------------------------------------------------------------------------
    15. Pied de page
    -------------------------------------------------------------------------- */
@@ -3953,6 +3983,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .account-head h2 { font-size: clamp(1.5rem, 2.5vw, 1.85rem); }
 .account-lead { margin: 0; font-size: 0.95rem; line-height: 1.65; color: var(--text); }
 .account-lead strong { color: var(--ink); overflow-wrap: anywhere; }
+.account-lead a { color: var(--link); font-weight: 700; }
+.account-lead a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 .account-alert {
   display: flex;
@@ -3969,6 +4001,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .account-alert .icon { flex: none; width: 1.15em; height: 1.15em; margin-top: 2px; }
 .account-alert--ok { border: 1px solid var(--account-ok-line); background: var(--account-ok-bg); color: var(--account-ok); }
 .account-alert--error { border: 1px solid var(--account-err-line); background: var(--account-err-bg); color: var(--account-err); }
+.account-alert--info { border: 1px solid var(--blue-soft-2); background: var(--blue-soft); color: var(--blue-deep); }
+[data-theme="dark"] .account-alert--info { border-color: rgba(156, 203, 250, 0.32); background: rgba(22, 143, 229, 0.16); color: #BFD9FA; }
+.account-alert a { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 
 .account-resend {
   margin: -4px 0 16px;

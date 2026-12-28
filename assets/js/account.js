@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LE RENDEZ-VOUS DU SAVOIR — Comptes visiteurs (facultatifs)
+   LE RENDEZ-VOUS DU SAVOIR — Comptes visiteurs (obligatoires)
    --------------------------------------------------------------------------
    Fonctionnement :
      • Inscription, connexion, déconnexion et récupération du mot de passe
@@ -11,8 +11,15 @@
        sur le site avec des paramètres d'authentification : ils sont capturés
        puis immédiatement retirés de l'adresse avant que le routeur ne les
        remplace par la vue « Mon compte » ;
-     • le compte reste FACULTATIF : le catalogue, la lecture et le
-       téléchargement fonctionnent librement sans connexion.
+     • le compte est OBLIGATOIRE : toutes les pages de la bibliothèque
+       (accueil, catalogue, fiches, lecture, téléchargement, mes lectures,
+       à propos) exigent une session visiteur. Seuls l'espace #admin, les
+       écrans de compte et la page « Accès & mentions » (#acces) restent
+       accessibles sans compte ;
+     • un visiteur sans compte qui demande une page protégée est redirigé
+       vers #compte/inscription avec un message dédié ; la page demandée est
+       mémorisée (clé « rvs:account-next ») pour y revenir après connexion
+       ou après validation du lien de confirmation.
 
    L'interface est rendue dans #accountApp (section #page-compte de index.html).
    ========================================================================== */
@@ -21,12 +28,16 @@
 
   var CONFIG = window.RVS_SUPABASE || {};
   var SESSION_KEY = "rvs:user-session";
+  var NEXT_KEY = "rvs:account-next";
   var PKCE_KEY = "rvs:account-pkce";
   var REQUEST_TIMEOUT = 15000;
   var ROUTE = "compte";
   var MIN_PASSWORD = 8;
   var MAX_PASSWORD = 72;
   var MAX_NAME = 60;
+  var PROTECTED_HASH_RE = /^#\/?(?:accueil|catalogue|categorie|niveau|matiere|mes-lectures|a-propos)(?:[\/?][^#\s]*)?$/;
+  var PUBLIC_HASH_RE = /^#\/?(?:compte|admin|acces)(?:[\/?]|$)/;
+  var AUTH_QUERY_KEYS = ["code", "token_hash", "type", "error", "error_code", "error_description", "access_token", "refresh_token", "expires_in", "expires_at", "token_type", "provider_token", "provider_refresh_token"];
   var SITE_NAME = (window.SITE && window.SITE.name) || "Le Rendez-vous du Savoir";
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -58,7 +69,8 @@
     retryRefresh: false,
     errorMessage: "",
     lastSub: "",
-    userSyncing: false
+    userSyncing: false,
+    gateNotice: false
   };
 
   /* ------------------------------------------------------------------------
@@ -110,6 +122,75 @@
   }
   function safeStorageRemove(key) {
     try { window.localStorage.removeItem(key); } catch (e) {}
+  }
+
+  /* ------------------------------------------------------------------------
+     Accès protégé : destination mémorisée et indicateurs d'authentification
+     ------------------------------------------------------------------------ */
+  function sessionPresent() {
+    return !!(state.session && state.session.access_token);
+  }
+
+  function notifyAuthChange(reason) {
+    try {
+      var detail = { authenticated: sessionPresent(), reason: reason || "" };
+      var evt;
+      if (typeof window.CustomEvent === "function") {
+        evt = new window.CustomEvent("rvs:auth", { detail: detail });
+      } else {
+        evt = document.createEvent("CustomEvent");
+        evt.initCustomEvent("rvs:auth", false, false, detail);
+      }
+      document.dispatchEvent(evt);
+    } catch (e) {}
+  }
+
+  function sanitizeNext(raw) {
+    var value = String(raw == null ? "" : raw).trim();
+    if (!value || value.length > 600) return "";
+    var hashIdx = value.indexOf("#");
+    if (hashIdx === -1) return "";
+    var search = value.slice(0, hashIdx);
+    var hash = value.slice(hashIdx);
+    if (!PROTECTED_HASH_RE.test(hash)) return "";
+    if (search && search.charAt(0) !== "?") return "";
+    if (search) {
+      var params = parseParams(search.slice(1));
+      var kept = [];
+      Object.keys(params).forEach(function (key) {
+        if (AUTH_QUERY_KEYS.indexOf(key) !== -1) return;
+        if (/[\u0000-\u001f\u007f]/.test(key) || /[\u0000-\u001f\u007f]/.test(params[key])) return;
+        kept.push(encodeURIComponent(key) + "=" + encodeURIComponent(params[key]));
+      });
+      search = kept.length ? "?" + kept.join("&") : "";
+    }
+    return search + hash;
+  }
+
+  function readNext() {
+    var raw = safeStorageGet(NEXT_KEY);
+    if (!raw) return "";
+    var clean = sanitizeNext(raw);
+    if (!clean) safeStorageRemove(NEXT_KEY);
+    return clean;
+  }
+
+  function writeNext(raw) {
+    var clean = sanitizeNext(raw);
+    if (clean) safeStorageSet(NEXT_KEY, clean);
+    return clean;
+  }
+
+  function consumeNext() {
+    var next = readNext();
+    safeStorageRemove(NEXT_KEY);
+    return next;
+  }
+
+  function prepareGate(raw) {
+    var target = writeNext(raw) || "#accueil";
+    state.gateNotice = true;
+    return target;
   }
 
   function toast(message, iconName) {
@@ -337,6 +418,7 @@
     state.session = session;
     safeStorageSet(SESSION_KEY, JSON.stringify(session));
     syncIndicator();
+    notifyAuthChange("session");
     return session;
   }
 
@@ -345,6 +427,21 @@
     state.refreshing = null;
     safeStorageRemove(SESSION_KEY);
     syncIndicator();
+    notifyAuthChange("cleared");
+  }
+
+  /* Vérifie la présence d'une session et renouvelle silencieusement le jeton
+     s'il arrive à expiration. En cas de session révoquée ou expirée sans
+     jeton de renouvellement valide, la session locale est effacée et
+     l'événement « rvs:auth » invite le routeur à réafficher l'inscription. */
+  function isAuthenticated() {
+    if (!sessionPresent()) return false;
+    if (isExpiredSoon(state.session)) {
+      ensureSession().catch(function (err) {
+        if (err && err.authExpired && sessionPresent()) clearLocalSession();
+      });
+    }
+    return true;
   }
 
   function makeAuthError(message) {
@@ -564,7 +661,7 @@
   }
 
   function prefersTitleForView(view) {
-    if (view === "profile") return "Mon compte — " + SITE_NAME;
+    if (view === "profile" || view === "loading") return "Mon compte — " + SITE_NAME;
     var titles = {
       login: "Connexion",
       signup: "Créer un compte",
@@ -584,9 +681,10 @@
   function alertHTML(kind, message, id) {
     if (!message) return "";
     var isError = kind === "error";
-    return "<div class='account-alert " + (isError ? "account-alert--error" : "account-alert--ok") + "'" +
+    var isInfo = kind === "info";
+    return "<div class='account-alert " + (isError ? "account-alert--error" : (isInfo ? "account-alert--info" : "account-alert--ok")) + "'" +
       (id ? " id='" + esc(id) + "'" : "") + " role='" + (isError ? "alert" : "status") + "'>" +
-      icon(isError ? "info" : "check-circle") + "<span>" + esc(message) + "</span></div>";
+      icon(isError ? "info" : (isInfo ? "lock" : "check-circle")) + "<span>" + esc(message) + "</span></div>";
   }
 
   function fieldErrorHTML(name) {
@@ -691,11 +789,11 @@
   function viewOffline() {
     return "<div class='account-card account-card--narrow'>" +
       headHTML("info", "Comptes indisponibles pour le moment",
-        "Le service de compte s'appuie sur Supabase Auth. Le site fonctionne actuellement avec les données locales : la connexion et la création de compte ne sont donc pas accessibles.") +
-      "<p class='account-lead'>Le catalogue, la lecture en ligne et le téléchargement des ressources restent librement accessibles, sans compte.</p>" +
+        "Le service de compte s'appuie sur Supabase Auth. La connexion et la création de compte sont momentanément inaccessibles : l'accès à la bibliothèque est donc suspendu le temps de rétablir le service.") +
+      "<p class='account-lead'>Si vous êtes administrateur, l'espace <a href='#admin'>Administration</a> reste accessible. Sinon, vérifiez votre connexion Internet puis réessayez dans quelques instants.</p>" +
       "<div class='account-actions'>" +
-        "<a class='btn btn-primary' href='#catalogue' data-route='catalogue' data-reset='true'>" + icon("book-open") + " Explorer le catalogue</a>" +
-        "<button class='btn btn-outline' type='button' data-account-action='reload'>" + icon("arrow-up") + " Recharger la page</button>" +
+        "<button class='btn btn-primary' type='button' data-account-action='reload'>" + icon("arrow-up") + " Recharger la page</button>" +
+        "<a class='btn btn-outline' href='#acces' data-route='acces'>" + icon("info") + " Accès &amp; mentions</a>" +
       "</div>" +
       "<p class='account-note'>" + icon("info") + "<span>Si vous gérez le site, vérifiez la configuration Supabase dans <code>data/supabase.js</code> et la connexion au projet.</span></p>" +
     "</div>";
@@ -704,7 +802,7 @@
   function viewLogin() {
     return "<div class='account-card account-card--narrow'>" +
       headHTML("user", "Connexion à votre compte",
-        "Retrouvez votre espace personnel. Le catalogue et les ressources restent accessibles librement, avec ou sans compte.") +
+        "Connectez-vous pour accéder à la bibliothèque et retrouver votre espace personnel.") +
       alertHTML(state.noticeKind, state.notice, "accountLoginError") +
       (state.resendEmail ? "<div class='account-resend'>" +
         "<p>Vous n'avez pas reçu l'e-mail de confirmation ?</p>" +
@@ -719,7 +817,7 @@
         "<button class='btn btn-primary btn-lg btn-block' type='submit'>" + icon("user") + " Se connecter</button>" +
       "</form>" +
       "<p class='account-switch'>Pas encore de compte ? <a href='#compte/inscription'>Créer un compte gratuitement</a></p>" +
-      "<p class='account-note'>" + icon("info") + "<span>Le compte est facultatif. Sans connexion, toutes les ressources du catalogue restent consultables et téléchargeables.</span></p>" +
+      "<p class='account-note'>" + icon("info") + "<span>L'accès à la bibliothèque nécessite un compte gratuit. Consultez les <a href='#acces'>accès et mentions</a> pour en savoir plus.</span></p>" +
     "</div>";
   }
 
@@ -730,7 +828,7 @@
       "<div class='account-success'>" +
         "<span class='account-success-icon'>" + icon("mail") + "</span>" +
         "<div><strong>Un e-mail de confirmation a été envoyé à " + esc(state.signupSent) + ".</strong>" +
-        "<p>Ouvrez ce message et cliquez sur le lien de confirmation pour activer votre compte, puis revenez vous connecter. Pensez à vérifier vos courriers indésirables.</p></div>" +
+        "<p>Ouvrez ce message et cliquez sur le lien de confirmation pour activer votre compte : vous serez connecté(e) automatiquement et accéderez à la bibliothèque. Pensez à vérifier vos courriers indésirables.</p></div>" +
       "</div>" +
       "<p class='account-lead'>Si cette adresse possède déjà un compte, utilisez plutôt la connexion ou la réinitialisation du mot de passe ci-dessous.</p>" +
       "<div class='account-actions account-actions--stack'>" +
@@ -747,7 +845,8 @@
     if (state.signupSent) return viewSignupSent();
     return "<div class='account-card account-card--narrow'>" +
       headHTML("user", "Créer un compte visiteur",
-        "Un compte facultatif pour retrouver votre espace personnel. La lecture reste libre et gratuite, sans compte obligatoire.") +
+        "Créez votre compte gratuit pour accéder à la bibliothèque. Une confirmation de votre adresse e-mail est nécessaire avant la première connexion.") +
+      (state.gateNotice ? alertHTML("info", "Créez votre compte pour accéder à la bibliothèque.", "accountGateNotice") : "") +
       alertHTML(state.noticeKind, state.notice, "accountSignupError") +
       "<form id='accountSignupForm' class='account-form' data-account-form='signup' novalidate>" +
         "<div class='account-field'>" +
@@ -764,7 +863,7 @@
         "<button class='btn btn-primary btn-lg btn-block' type='submit'>" + icon("user") + " Créer mon compte</button>" +
       "</form>" +
       "<p class='account-switch'>Vous avez déjà un compte ? <a href='#compte/connexion'>Se connecter</a></p>" +
-      "<p class='account-note'>" + icon("info") + "<span>Votre adresse e-mail sert uniquement à vous connecter et à récupérer votre mot de passe. Vos favoris et votre historique restent stockés dans ce navigateur.</span></p>" +
+      "<p class='account-note'>" + icon("info") + "<span>Votre adresse e-mail sert uniquement à vous connecter et à récupérer votre mot de passe. Vos favoris et votre historique restent stockés dans ce navigateur. <a href='#acces'>Accès &amp; mentions</a></span></p>" +
     "</div>";
   }
 
@@ -817,7 +916,7 @@
         "<button class='btn btn-primary btn-lg btn-block' type='submit'>" + icon("lock") + " Enregistrer le nouveau mot de passe</button>" +
       "</form>" +
       "<p class='account-switch'><a href='#compte/connexion'>Annuler et revenir à la connexion</a></p>" +
-      "<p class='account-note'>" + icon("info") + "<span>Une fois le mot de passe enregistré, vous serez directement connecté(e) et pourrez accéder à votre espace personnel.</span></p>" +
+      "<p class='account-note'>" + icon("info") + "<span>Une fois le mot de passe enregistré, vous serez directement connecté(e) et pourrez accéder à la bibliothèque.</span></p>" +
     "</div>";
   }
 
@@ -841,7 +940,7 @@
         "<a class='btn btn-primary btn-lg btn-block' href='#compte/mot-de-passe-oublie'>" + icon("mail") + " Demander un nouveau lien</a>" +
         "<a class='btn btn-outline btn-block' href='#compte/connexion'>" + icon("arrow-left") + " Aller à la connexion</a>" +
       "</div>" +
-      "<p class='account-note'>" + icon("info") + "<span>Le catalogue, la lecture en ligne et le téléchargement des ressources restent librement accessibles, sans compte.</span></p>" +
+      "<p class='account-note'>" + icon("info") + "<span>L'accès à la bibliothèque nécessite un compte actif. Demandez un nouveau lien ou connectez-vous avec votre mot de passe.</span></p>" +
     "</div>";
   }
 
@@ -1014,6 +1113,7 @@
       if (err && err.authExpired) {
         state.session = null;
         syncIndicator();
+        notifyAuthChange("expired");
         if (state.active) {
           replaceAccountHash("connexion");
           resetTransient();
@@ -1024,6 +1124,108 @@
         }
       }
     });
+  }
+
+  /* Navigue vers la page protégée demandée avant la redirection vers
+     l'inscription. La page d'accueil de l'application (RVSApp) prend le relais
+     en navigation interne ; sinon on recharge l'adresse mémorisée. */
+  function goToSavedTarget() {
+    var target = consumeNext();
+    if (!target) return false;
+    state.gateNotice = false;
+    if (window.RVSApp && typeof window.RVSApp.openAfterAuth === "function") {
+      try {
+        if (window.RVSApp.openAfterAuth(target)) return true;
+      } catch (e) {}
+    }
+    try {
+      window.location.assign(redirectUrl() + target);
+      return true;
+    } catch (e2) {
+      return false;
+    }
+  }
+
+  /* Affiche uniquement la page « Mon compte » (utilisée quand le routeur
+     principal est court-circuité par la garde d'accès). */
+  function showAccountPage() {
+    var page = document.getElementById("page-compte");
+    if (!page) return;
+    $$(".page").forEach(function (el) { el.hidden = el !== page; });
+    page.hidden = false;
+  }
+
+  /* Appelée par le routeur lorsqu'une page protégée est demandée sans session
+     active : mémorise la destination, affiche l'inscription avec le message
+     de verrouillage et nettoie l'adresse (sans entrée d'historique). */
+  function requireAccess(raw) {
+    var target = writeNext(raw) || "#accueil";
+    state.gateNotice = true;
+    var loc = window.location;
+    try {
+      window.history.replaceState(null, "", loc.pathname + "#" + ROUTE + "/inscription");
+    } catch (e) {
+      try { loc.replace("#" + ROUTE + "/inscription"); } catch (e2) {}
+    }
+    state.active = true;
+    showAccountPage();
+    enterAccount();
+    scrollTop();
+    return target;
+  }
+
+  /* Affiche le profil ou revient à la page demandée après une connexion,
+     une inscription confirmée ou la validation d'un lien e-mail. */
+  function finishAuthUi(message, iconName) {
+    state.values = {};
+    state.fieldErrors = {};
+    resetTransient();
+    state.gateNotice = false;
+    if (message) toast(message, iconName || "check-circle");
+    if (goToSavedTarget()) return;
+    if (!state.active) { syncIndicator(); return; }
+    replaceAccountHash("");
+    state.view = "profile";
+    renderAccount();
+    scrollTop();
+  }
+
+  function initialTargetFromLocation() {
+    var rawHash = String(window.location.hash || "");
+    var search = String(window.location.search || "");
+    if (PUBLIC_HASH_RE.test(rawHash)) return null;
+    var targetHash;
+    if (/[?&]livre=/.test(search)) targetHash = "#catalogue";
+    else if (PROTECTED_HASH_RE.test(rawHash)) targetHash = rawHash;
+    else targetHash = "#accueil";
+    return search + targetHash;
+  }
+
+  /* Avant le démarrage du routeur : un visiteur sans session qui demande une
+     page protégée est envoyé vers l'inscription, la destination étant gardée.
+     Les paramètres de recherche (ex. ?livre=…) sont retirés de l'adresse
+     affichée puisqu'ils sont déjà enregistrés dans la destination. */
+  function preGateInitialRoute() {
+    if (pendingAuth || sessionPresent()) return false;
+    var target = initialTargetFromLocation();
+    if (!target) return false;
+    var loc = window.location;
+    prepareGate(target);
+    try {
+      window.history.replaceState(null, "", loc.pathname + "#" + ROUTE + "/inscription");
+    } catch (e) {
+      try { loc.replace("#" + ROUTE + "/inscription"); } catch (e2) {}
+    }
+    return true;
+  }
+
+  /* Affiche immédiatement la page de compte pendant que le routeur et les
+     données se chargent (évite d'exposer l'accueil ou un écran vide). */
+  function ensureAccountVisibleEarly() {
+    if (document.documentElement.getAttribute("data-rvs-ready") === "1") return;
+    if (!document.getElementById("page-compte")) return;
+    showAccountPage();
+    document.title = prefersTitleForView(state.view);
   }
 
   function enterAccount() {
@@ -1056,6 +1258,7 @@
       resetTransient();
       state.values = {};
       state.resendEmail = "";
+      if (sub !== "inscription") state.gateNotice = false;
     }
 
     var hasSession = !!(state.session && state.session.access_token);
@@ -1082,6 +1285,8 @@
 
     if (sub === "inscription") {
       if (hasSession) {
+        state.gateNotice = false;
+        if (goToSavedTarget()) return;
         replaceAccountHash("");
         resetTransient();
         state.view = "profile";
@@ -1100,6 +1305,7 @@
     }
 
     if (hasSession) {
+      if (readNext() && goToSavedTarget()) return;
       if (sub === "connexion") {
         replaceAccountHash("");
       }
@@ -1118,12 +1324,8 @@
      Liens reçus par e-mail (confirmation, réinitialisation)
      ------------------------------------------------------------------------ */
   function finishAfterLink(type) {
-    resetTransient();
-    replaceAccountHash("");
-    state.view = "profile";
     var isSignup = type === "signup" || type === "email";
-    toast(isSignup ? "Votre adresse e-mail est confirmée. Vous êtes connecté(e)." : "Connexion confirmée. Vous êtes connecté(e).", "check-circle");
-    renderAccount();
+    finishAuthUi(isSignup ? "Votre adresse e-mail est confirmée. Vous êtes connecté(e)." : "Connexion confirmée. Vous êtes connecté(e).", "check-circle");
   }
 
   function finishRecovery() {
@@ -1367,13 +1569,7 @@
       saveSession(session);
       state.loginEmail = email;
       if (!state.active) return;
-      state.values = {};
-      resetTransient();
-      replaceAccountHash("");
-      state.view = "profile";
-      toast("Connexion réussie. Bon retour parmi nous !", "check-circle");
-      renderAccount();
-      scrollTop();
+      finishAuthUi("Connexion réussie. Bon retour parmi nous !", "check-circle");
     }, function (err) {
       if (!state.active) return;
       var k = errorKey(err);
@@ -1415,13 +1611,7 @@
         state.loginEmail = email;
         state.signupSent = "";
         if (!state.active) return;
-        state.values = {};
-        resetTransient();
-        replaceAccountHash("");
-        state.view = "profile";
-        toast("Votre compte est créé. Vous êtes connecté(e).", "check-circle");
-        renderAccount();
-        scrollTop();
+        finishAuthUi("Votre compte est créé. Vous êtes connecté(e).", "check-circle");
         return;
       }
       state.signupSent = email;
@@ -1554,10 +1744,15 @@
         saveSession(Object.assign({}, state.session, { user: user.email ? user : state.session.user }));
       }
       state.recovery = false;
+      state.gateNotice = false;
       if (!state.active) { syncIndicator(); return; }
       if (state.view !== "reset") return;
       state.values = {};
       resetTransient();
+      if (goToSavedTarget()) {
+        toast("Mot de passe modifié.", "check-circle");
+        return;
+      }
       replaceAccountHash("");
       state.view = "profile";
       state.noticeKind = "ok";
@@ -1689,7 +1884,10 @@
     var token = state.session && state.session.access_token;
     state.session = null;
     safeStorageRemove(SESSION_KEY);
+    safeStorageRemove(NEXT_KEY);
+    state.gateNotice = false;
     syncIndicator();
+    notifyAuthChange("logout");
     logoutRequest(token);
     state.recovery = false;
     state.values = {};
@@ -1810,13 +2008,20 @@
     if (event.key !== SESSION_KEY && event.key !== null) return;
     var previous = state.session;
     var next = readSession();
+    var wasPresent = !!(previous && previous.access_token);
+    var isPresent = !!(next && next.access_token);
+    var changed = wasPresent !== isPresent || (previous && next && previous.access_token !== next.access_token);
     state.session = next || null;
     syncIndicator();
-    if (!state.active || pendingAuth) return;
+    if (!state.active || pendingAuth) {
+      if (changed) notifyAuthChange(isPresent ? "storage-in" : "storage-out");
+      return;
+    }
     if (next) {
       if (state.view === "login" || state.view === "signup") {
         resetTransient();
         state.values = {};
+        if (readNext() && goToSavedTarget()) return;
         replaceAccountHash("");
         state.view = "profile";
         renderAccount();
@@ -1870,11 +2075,45 @@
     }
   }
 
+  /* API publique utilisée par le routeur (assets/js/app.js). */
+  window.RVSAccount = {
+    isAuthenticated: function () {
+      if (!sessionPresent()) return false;
+      if (!configured()) return true;
+      return isAuthenticated();
+    },
+    hasSession: sessionPresent,
+    requireAccess: requireAccess,
+    rememberTarget: writeNext,
+    consumeTarget: consumeNext,
+    readTarget: readNext,
+    refreshSession: ensureSession,
+    signOut: handleLogout,
+    getSession: function () { return state.session; }
+  };
+
   /* Les paramètres d'authentification d'un lien e-mail doivent être lus et
      retirés de l'adresse avant le démarrage du routeur (assets/js/app.js). */
   try { pendingAuth = captureAuthFromUrl(); } catch (e) { pendingAuth = null; }
   state.session = readSession();
   syncIndicator();
+
+  /* Garde d'accès synchrone : avant même le chargement d'app.js, un visiteur
+     sans session qui demande une page protégée est redirigé vers l'inscription
+     et la page d'accueil n'est jamais affichée. */
+  if (pendingAuth) {
+    state.view = "loading";
+    ensureAccountVisibleEarly();
+  } else if (!sessionPresent()) {
+    if (preGateInitialRoute()) {
+      state.active = true;
+      state.view = "signup";
+      ensureAccountVisibleEarly();
+    }
+  } else if (isAccountHash()) {
+    state.view = "loading";
+    ensureAccountVisibleEarly();
+  }
 
   if (document.getElementById("accountApp")) {
     initAccount();

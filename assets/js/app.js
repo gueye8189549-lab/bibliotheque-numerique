@@ -40,14 +40,18 @@
   var TYPE_KEYS = Object.keys(RESOURCE_TYPES);
   var PAGE_SIZE = 8;
   var MAX_HISTORY = 20;
-  var ROUTES = ["accueil", "catalogue", "categorie", "niveau", "matiere", "mes-lectures", "a-propos", "compte", "admin"];
+  var ROUTES = ["accueil", "catalogue", "categorie", "niveau", "matiere", "mes-lectures", "a-propos", "compte", "admin", "acces"];
+  /* Pages consultables sans compte visiteur : écrans de compte, administration
+     (protégée par sa propre session) et page publique « Accès & mentions ». */
+  var PUBLIC_ROUTES = ["compte", "admin", "acces"];
   var PAGE_TITLES = {
     accueil: SITE.name + " — Bibliothèque scolaire numérique",
     catalogue: "Catalogue — " + SITE.name,
     "mes-lectures": "Mes lectures — " + SITE.name,
     "a-propos": "À propos — " + SITE.name,
     compte: "Mon compte — " + SITE.name,
-    admin: "Administration — " + SITE.name
+    admin: "Administration — " + SITE.name,
+    acces: "Accès & mentions — " + SITE.name
   };
   var STORAGE_KEYS = {
     favorites: "lumen:favorites",
@@ -605,6 +609,7 @@
   function toggleFavorite(id) {
     var book = bookById[id];
     if (!book) return;
+    if (!isAuthenticated()) { gateRoute(accessTargetFromLocation(state.route)); return; }
     var idx = state.favorites.indexOf(id);
     var added = idx === -1;
     if (added) state.favorites.unshift(id);
@@ -1394,6 +1399,7 @@
     options = options || {};
     var book = bookById[id];
     if (!book) return;
+    if (!isAuthenticated()) { gateRoute(accessTargetFromLocation(state.route)); return; }
     if (!state.modalId) state.modalFocus = options.trigger || document.activeElement;
     state.modalId = id;
     els.modalContent.innerHTML = modalHTML(book);
@@ -1473,6 +1479,7 @@
   function openReader(id, trigger) {
     var book = bookById[id];
     if (!book) return;
+    if (!isAuthenticated()) { gateRoute(accessTargetFromLocation(state.route)); return; }
     if (!state.readerId) state.readerFocus = trigger || document.activeElement;
     state.readerId = id;
     els.readerTitle.textContent = book.title;
@@ -1655,6 +1662,56 @@
   /* ------------------------------------------------------------------------
      10. Navigation, événements & démarrage
      ------------------------------------------------------------------------ */
+  /* --- Contrôle d'accès : toutes les pages de la bibliothèque exigent un
+         compte visiteur actif (garde gérée avec assets/js/account.js). --- */
+  function isProtectedRoute(route) {
+    return ROUTES.indexOf(route) !== -1 && PUBLIC_ROUTES.indexOf(route) === -1;
+  }
+
+  function isAuthenticated() {
+    var gate = window.RVSAccount;
+    return !!(gate && typeof gate.isAuthenticated === "function" && gate.isAuthenticated());
+  }
+
+  function accessTargetFromLocation(fallbackRoute) {
+    var hash = String(window.location.hash || "");
+    var search = String(window.location.search || "");
+    if (/[?&]livre=/.test(search)) {
+      var keepHash = /^#\/?(?:catalogue|accueil)(?:[\/?]|$)/.test(hash) ? hash : "#catalogue";
+      return search + keepHash;
+    }
+    if (/^#\/?(?:accueil|catalogue|categorie|niveau|matiere|mes-lectures|a-propos)(?:[\/?][^#\s]*)?$/.test(hash)) return hash;
+    var route = (fallbackRoute && isProtectedRoute(fallbackRoute)) ? fallbackRoute : "accueil";
+    return "#" + route;
+  }
+
+  function gateRoute(target) {
+    var dest = target || accessTargetFromLocation(state.route);
+    closeModal();
+    closeReader();
+    closeFilters(false);
+    closeMenu(false);
+    var gate = window.RVSAccount;
+    if (gate && typeof gate.requireAccess === "function") {
+      gate.requireAccess(dest);
+      state.route = "compte";
+      state.category = null;
+      state.level = null;
+      state.subject = null;
+      setActiveNav("compte");
+      return true;
+    }
+    try { window.location.replace("#compte/inscription"); } catch (e) { window.location.hash = "#compte/inscription"; }
+    return true;
+  }
+
+  function onAuthChange(event) {
+    var detail = event && event.detail ? event.detail : {};
+    if (detail.authenticated) return;
+    if (!isProtectedRoute(state.route)) return;
+    gateRoute(accessTargetFromLocation(state.route));
+  }
+
   function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
@@ -1736,6 +1793,10 @@
     options = options || {};
     if (!info || ROUTES.indexOf(info.route) === -1) info = { route: "accueil" };
     var route = info.route;
+    if (isProtectedRoute(route) && !isAuthenticated()) {
+      gateRoute(accessTargetFromLocation(route));
+      return;
+    }
     state.route = route;
     state.category = info.category || null;
     state.level = info.level || null;
@@ -1769,6 +1830,8 @@
       document.title = PAGE_TITLES.compte;
     } else if (route === "admin") {
       document.title = PAGE_TITLES.admin;
+    } else if (route === "acces") {
+      document.title = PAGE_TITLES.acces;
     }
 
     if (info.fixHash) {
@@ -1805,7 +1868,11 @@
 
   function navigateTo(route, anchor) {
     if (ROUTES.indexOf(route) === -1) return;
-    if (routeFromHash() === route) {
+    /* Une sous-route de « compte » (ex. #compte/inscription) ne doit pas être
+       confondue avec la page « Mon compte » : le bouton d'en-tête ramène à #compte. */
+    var raw = String(window.location.hash || "").replace(/^#\/?/, "").split("?")[0];
+    var onAccountSubroute = route === "compte" && raw !== "compte" && raw.indexOf("compte/") === 0;
+    if (routeFromHash() === route && !onAccountSubroute) {
       showRoute(parseHash() || { route: route }, { anchor: anchor || "" });
     } else {
       state.pendingAnchor = anchor || "";
@@ -1816,6 +1883,12 @@
   function handleRouteEl(el) {
     var route = el.getAttribute("data-route");
     if (ROUTES.indexOf(route) === -1) return;
+    if (isProtectedRoute(route) && !isAuthenticated()) {
+      var anchor = el.getAttribute("data-anchor") || "";
+      if (anchor) state.pendingAnchor = anchor;
+      gateRoute("#" + route);
+      return;
+    }
     if (el.getAttribute("data-reset") === "true") resetCatalogFilters();
     var category = el.getAttribute("data-category");
     if (category) applySingleFilter("categories", category, false);
@@ -2203,6 +2276,7 @@
 
     document.addEventListener("click", onDocumentClick);
     document.addEventListener("keydown", onKeydown);
+    document.addEventListener("rvs:auth", onAuthChange);
 
     window.addEventListener("hashchange", onHashChange);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -2248,9 +2322,11 @@
   }
 
   function initDeepLink() {
+    if (state.route === "admin" || state.route === "compte" || state.route === "acces") return;
     var id = null;
     try { id = new URLSearchParams(window.location.search).get("livre"); } catch (e) { id = null; }
     if (!id || !bookById[id]) return;
+    if (!isAuthenticated()) { gateRoute(accessTargetFromLocation("catalogue")); return; }
     if (state.route !== "catalogue") {
       state.pendingAnchor = "";
       window.location.hash = "#catalogue";
@@ -2292,6 +2368,38 @@
     /* Signale aux modules chargés ensuite que le routage est prêt. */
     document.documentElement.setAttribute("data-rvs-ready", "1");
   }
+
+  /* API publique utilisée par le module de compte (assets/js/account.js) pour
+     rouvrir la page demandée avant la redirection vers l'inscription. */
+  window.RVSApp = {
+    version: "1.0",
+    routes: ROUTES.slice(),
+    isAuthenticated: isAuthenticated,
+    openAfterAuth: function (target) {
+      var value = String(target == null ? "" : target);
+      var hashIdx = value.indexOf("#");
+      if (hashIdx === -1) return false;
+      var search = value.slice(0, hashIdx);
+      var hash = value.slice(hashIdx);
+      if (search && search.charAt(0) !== "?") return false;
+      if (!/^#\/?(?:accueil|catalogue|categorie|niveau|matiere|mes-lectures|a-propos)(?:[\/?][^#\s]*)?$/.test(hash)) return false;
+      if (!isAuthenticated()) return false;
+      closeModal();
+      closeReader();
+      closeFilters(false);
+      closeMenu(false);
+      try {
+        window.history.replaceState(null, "", window.location.pathname + search + hash);
+      } catch (e) {
+        try { window.location.hash = hash; } catch (e2) { return false; }
+      }
+      var info = parseHash();
+      if (!info) return false;
+      showRoute(info);
+      if (/[?&]livre=/.test(search)) initDeepLink();
+      return true;
+    }
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
